@@ -1,0 +1,181 @@
+{
+  "status": "completed",
+  "started_at": "2026-11-10T09:18:54+01:00",
+  "start": {
+    "checkpoint": "/mnt/c/work/embedder-training-v2/cache/mlm-p1-loadable-exports/epoch-3",
+    "label": "mlm-p1-ep3",
+    "tiny10": 60.50974651972242,
+    "density": {
+      "doc_active_mean": 464.4807407407407,
+      "doc_active_median": 455.0,
+      "query_active_mean": 94.93407407407408,
+      "query_active_median": 13.0,
+      "postings_per_query": 5969.69037037037,
+      "flops": 4.421006679534912,
+      "doc_weight_sum_mean": 451.9096374511719,
+      "query_weight_sum_mean": 95.71760559082031,
+      "min_weight": {
+        "0.05": {
+          "doc_active_mean": 453.42,
+          "doc_active_median": 444.5,
+          "query_active_mean": 92.76074074074074,
+          "query_active_median": 13.0,
+          "postings_per_query": 5713.838518518519,
+          "flops": 4.4159255027771,
+          "doc_weight_sum_mean": 451.602783203125,
+          "query_weight_sum_mean": 95.65653228759766
+        }
+      }
+    },
+    "measured_at": "2026-11-10T07:33:00+01:00",
+    "evaluation_seconds": 593.14,
+    "source_checkpoint": "runs/arm-mlm-p1/sentence-transformers/splade/sdadas_polish-distilroberta-lr-2e-05-ep-3-loss-sparse_distill_kl_div-docreg-0_003-20261107-160555/epoch-checkpoints/epoch-0003-step-32595",
+    "epoch": 3,
+    "heldout8": 41.27358518240606
+  },
+  "start_provenance": {
+    "checkpoint": "/mnt/c/work/embedder-training-v2/cache/mlm-p1-loadable-exports/epoch-3",
+    "source_checkpoint": "runs/arm-mlm-p1/sentence-transformers/splade/sdadas_polish-distilroberta-lr-2e-05-ep-3-loss-sparse_distill_kl_div-docreg-0_003-20261107-160555/epoch-checkpoints/epoch-0003-step-32595",
+    "epoch": 3,
+    "weights_sha256": "112cec832cbdf40a2a64c8eecbf54d132a16308c992383b719f105c83ca5de25",
+    "regularizers": {
+      "document": 0.0019200000000000003,
+      "query": 9.600000000000002e-05,
+      "source_step": 32500,
+      "history": "runs/arm-mlm-p1/sentence-transformers/splade/sdadas_polish-distilroberta-lr-2e-05-ep-3-loss-sparse_distill_kl_div-docreg-0_003-20261107-160555/epoch-checkpoints/epoch-0003-step-32595/regularizer_control.json",
+      "history_sha256": "a2bd45b8e0f0c6a7127688fb7cd2860ff4d2f671dc90ab6deefbe88ef039d6a8"
+    },
+    "selection": "highest tiny10 across all three KL epochs; heldout8 ignored"
+  },
+  "arms": [
+    {
+      "tag": "kl",
+      "config": "/mnt/c/work/embedder-training-v2/logs/mlm-p1-continue-ab-kl-bound.yaml",
+      "config_sha256": "70e0fba8c0a317b89ea83dd5a22362b3affdc84abe04bebbc6d5ce7c41b2bc79",
+      "started_at": "2026-11-10T09:19:16+01:00",
+      "resumed_from": "runs/arm-mlm-p1-continue-ab-kl/sentence-transformers/splade/mnt_c_work_embedder-training-v2_cache_mlm-p1-loadable-exports_epoch-3-lr-5e-06-ep-1-loss-sparse_distill_kl_div-docreg-0_0019200000000000003-20261110-080443/checkpoint-1",
+      "components_scope": "resumed segment",
+      "steps": 1250,
+      "epoch": 1.0,
+      "output_dir": "runs/arm-mlm-p1-continue-ab-kl/sentence-transformers/splade/mnt_c_work_embedder-training-v2_cache_mlm-p1-loadable-exports_epoch-3-lr-5e-06-ep-1-loss-sparse_distill_kl_div-docreg-0_0019200000000000003-20261110-080443",
+      "final": "runs/arm-mlm-p1-continue-ab-kl/sentence-transformers/splade/mnt_c_work_embedder-training-v2_cache_mlm-p1-loadable-exports_epoch-3-lr-5e-06-ep-1-loss-sparse_distill_kl_div-docreg-0_0019200000000000003-20261110-080443/final",
+      "seconds": 3697.9642080910003,
+      "components_mean": {},
+      "components_last_log": {},
+      "final_weights_sha256": "e2a42bcc613e3c34f621980afaa897d42504eb255e9791d7903ae2230702372b",
+      "finished_at": "2026-11-10T10:20:55+01:00",
+      "checkpoint": "runs/arm-mlm-p1-continue-ab-kl/sentence-transformers/splade/mnt_c_work_embedder-training-v2_cache_mlm-p1-loadable-exports_epoch-3-lr-5e-06-ep-1-loss-sparse_distill_kl_div-docreg-0_0019200000000000003-20261110-080443/final",
+      "label": "mlm-p1-continue-ab-kl",
+      "tiny10": 60.86717574695924,
+      "density": {
+        "doc_active_mean": 431.7792592592593,
+        "doc_active_median": 427.5,
+        "query_active_mean": 94.87777777777778,
+        "query_active_median": 14.0,
+        "postings_per_query": 6132.22,
+        "flops": 4.376946449279785,
+        "doc_weight_sum_mean": 417.1775817871094,
+        "query_weight_sum_mean": 94.1724853515625,
+        "min_weight": {
+          "0.05": {
+            "doc_active_mean": 421.46592592592594,
+            "doc_active_median": 416.5,
+            "query_active_mean": 92.5911111111111,
+            "query_active_median": 14.0,
+            "postings_per_query": 5861.037777777778,
+            "flops": 4.371907711029053,
+            "doc_weight_sum_mean": 416.890869140625,
+            "query_weight_sum_mean": 94.10900115966797
+          }
+        }
+      },
+      "measured_at": "2026-11-10T10:30:26+01:00",
+      "evaluation_seconds": 567.94,
+      "heldout8": 41.39917362572008
+    },
+    {
+      "tag": "kl-mnrl",
+      "config": "/mnt/c/work/embedder-training-v2/logs/mlm-p1-continue-ab-kl-mnrl-bound.yaml",
+      "config_sha256": "e29e61e0bec1a7c64d17ec5b430cf2527e907aa0ce7885af515c7ef6ebc9e919",
+      "started_at": "2026-11-10T10:30:33+01:00",
+      "steps": 1250,
+      "epoch": 1.0,
+      "output_dir": "runs/arm-mlm-p1-continue-ab-kl-mnrl/sentence-transformers/splade/mnt_c_work_embedder-training-v2_cache_mlm-p1-loadable-exports_epoch-3-lr-5e-06-ep-1-loss-sparse_kl_plus_mnrl-docreg-0_0019200000000000003-20261110-103033",
+      "final": "runs/arm-mlm-p1-continue-ab-kl-mnrl/sentence-transformers/splade/mnt_c_work_embedder-training-v2_cache_mlm-p1-loadable-exports_epoch-3-lr-5e-06-ep-1-loss-sparse_kl_plus_mnrl-docreg-0_0019200000000000003-20261110-103033/final",
+      "seconds": 3729.762126128001,
+      "components_mean": {
+        "kl": 0.44697105663344266,
+        "mnrl": 0.26051698083281516
+      },
+      "components_last_log": {
+        "kl": 0.4524619568139315,
+        "mnrl": 0.27074330985546113
+      },
+      "final_weights_sha256": "12aa07a774c4be6da4d9c0b0483556672dfde7d1c24411344822249763a54ef3",
+      "finished_at": "2026-11-10T11:32:44+01:00",
+      "checkpoint": "runs/arm-mlm-p1-continue-ab-kl-mnrl/sentence-transformers/splade/mnt_c_work_embedder-training-v2_cache_mlm-p1-loadable-exports_epoch-3-lr-5e-06-ep-1-loss-sparse_kl_plus_mnrl-docreg-0_0019200000000000003-20261110-103033/final",
+      "label": "mlm-p1-continue-ab-kl-mnrl",
+      "tiny10": 60.634504575179264,
+      "density": {
+        "doc_active_mean": 471.9325925925926,
+        "doc_active_median": 465.0,
+        "query_active_mean": 102.84296296296296,
+        "query_active_median": 14.0,
+        "postings_per_query": 7117.791111111111,
+        "flops": 5.099585056304932,
+        "doc_weight_sum_mean": 455.5872802734375,
+        "query_weight_sum_mean": 101.74789428710938,
+        "min_weight": {
+          "0.05": {
+            "doc_active_mean": 460.74518518518516,
+            "doc_active_median": 453.0,
+            "query_active_mean": 100.50666666666666,
+            "query_active_median": 13.0,
+            "postings_per_query": 6811.122962962963,
+            "flops": 5.093772888183594,
+            "doc_weight_sum_mean": 455.2779235839844,
+            "query_weight_sum_mean": 101.68341064453125
+          }
+        }
+      },
+      "measured_at": "2026-11-10T11:42:46+01:00",
+      "evaluation_seconds": 586.29
+    }
+  ],
+  "data_rows": 40000,
+  "data_sha256": "9979c907979cb8783c1f7e62954d2d82555b94ca5438ac9a0b7b57ebd29e1f83",
+  "smoke": {
+    "tag": "smoke",
+    "config": "/mnt/c/work/embedder-training-v2/logs/mlm-p1-continue-ab-smoke-bound.yaml",
+    "config_sha256": "f292974cdec8c0c8e56389d427bad38d1d4ee1e753c3f53869b902620895c65b",
+    "started_at": "2026-11-10T08:02:43+01:00",
+    "steps": 20,
+    "epoch": 0.016,
+    "output_dir": "runs/arm-mlm-p1-continue-ab-smoke/sentence-transformers/splade/mnt_c_work_embedder-training-v2_cache_mlm-p1-loadable-exports_epoch-3-lr-5e-06-ep-1-loss-sparse_kl_plus_mnrl-docreg-0_0019200000000000003-20261110-080243",
+    "final": "runs/arm-mlm-p1-continue-ab-smoke/sentence-transformers/splade/mnt_c_work_embedder-training-v2_cache_mlm-p1-loadable-exports_epoch-3-lr-5e-06-ep-1-loss-sparse_kl_plus_mnrl-docreg-0_0019200000000000003-20261110-080243/final",
+    "seconds": 102.62238632699882,
+    "components_mean": {
+      "kl": 0.4766866646707058,
+      "mnrl": 0.34690439626574515
+    },
+    "components_last_log": {
+      "kl": 0.4766866646707058,
+      "mnrl": 0.34690439626574515
+    },
+    "finished_at": "2026-11-10T08:04:26+01:00"
+  },
+  "comparison": {
+    "mnrl_minus_kl_tiny10": -0.23267117177997676,
+    "kl_minus_start_tiny10": 0.35742922723682113,
+    "mnrl_minus_start_tiny10": 0.12475805545684437,
+    "mnrl_over_kl_cost_ratios": {
+      "doc_active_mean": 1.0929950489104514,
+      "query_active_mean": 1.0839520630831088,
+      "postings_per_query": 1.1607201162239955
+    },
+    "next_stage": "Review tiny10 and cost changes before choosing full relevance>=2 validation (301042 rows) or n5+kj fine-tuning (20292 rows plus a selected MS MARCO supplement)."
+  },
+  "finished_at": "2026-11-10T12:11:16+01:00",
+  "selected_label": "mlm-p1-continue-ab-kl",
+  "selected_checkpoint": "runs/arm-mlm-p1-continue-ab-kl/sentence-transformers/splade/mnt_c_work_embedder-training-v2_cache_mlm-p1-loadable-exports_epoch-3-lr-5e-06-ep-1-loss-sparse_distill_kl_div-docreg-0_0019200000000000003-20261110-080443/final"
+}

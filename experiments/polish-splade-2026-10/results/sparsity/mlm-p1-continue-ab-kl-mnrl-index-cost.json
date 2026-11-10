@@ -1,0 +1,28 @@
+{
+  "n_docs": 1350,
+  "n_queries": 1350,
+  "models": {
+    "mlm-p1-continue-ab-kl-mnrl": {
+      "doc_active_mean": 471.9325925925926,
+      "doc_active_median": 465.0,
+      "query_active_mean": 102.84296296296296,
+      "query_active_median": 14.0,
+      "postings_per_query": 7117.791111111111,
+      "flops": 5.099585056304932,
+      "doc_weight_sum_mean": 455.5872802734375,
+      "query_weight_sum_mean": 101.74789428710938,
+      "min_weight": {
+        "0.05": {
+          "doc_active_mean": 460.74518518518516,
+          "doc_active_median": 453.0,
+          "query_active_mean": 100.50666666666666,
+          "query_active_median": 13.0,
+          "postings_per_query": 6811.122962962963,
+          "flops": 5.093772888183594,
+          "doc_weight_sum_mean": 455.2779235839844,
+          "query_weight_sum_mean": 101.68341064453125
+        }
+      }
+    }
+  }
+}

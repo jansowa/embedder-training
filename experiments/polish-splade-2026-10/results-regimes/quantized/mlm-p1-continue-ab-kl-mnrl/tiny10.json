@@ -1,0 +1,21 @@
+{
+  "regime": "quantized",
+  "label": "mlm-p1-continue-ab-kl-mnrl",
+  "model": "/mnt/c/work/embedder-training-v2/runs/arm-mlm-p1-continue-ab-kl-mnrl/sentence-transformers/splade/mnt_c_work_embedder-training-v2_cache_mlm-p1-loadable-exports_epoch-3-lr-5e-06-ep-1-loss-sparse_kl_plus_mnrl-docreg-0_0019200000000000003-20261110-103033/final",
+  "taskset": "tiny10",
+  "max_seq_length": 512,
+  "tasks": {
+    "maupqa-gpt3-cc": 18.806485927520683,
+    "maupqa-mkqa": 63.515473231692575,
+    "maupqa-poleval2021-pairs": 79.9168602642186,
+    "maupqa-templates": 75.24514821294876,
+    "poleval-2022-test-A-allegro-faq": 71.32793163532857,
+    "poleval-2022-test-B-allegro-faq": 68.14757007237472,
+    "arguana-pl": 42.77067522158505,
+    "nfcorpus-pl": 32.29163808565197,
+    "scifact-pl": 55.546565033991556,
+    "gpt-exams": 98.77669806648012
+  },
+  "n_tasks": 10,
+  "mean_ndcg@10": 60.634504575179264
+}
