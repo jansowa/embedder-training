@@ -1,0 +1,59 @@
+{
+  "rows": 60385,
+  "old_rows": "datasets/arms/n5-plus-kj-mined-dose3.jsonl",
+  "new_rows": "datasets/arms/n5-plus-kj-mined-dose3-mrcd.jsonl",
+  "miner": "models/arm-b1-rc-d3-bias000",
+  "teacher": "ensemble: mean(models/soup-v9b, OPI-PIB/PolDense-400M cosine x 84.19)",
+  "dense_scale": 84.19441654567078,
+  "negatives_new_share": 0.5521536805498054,
+  "rows_with_all_negatives_new": 0.00048025171814192267,
+  "rows_with_no_new_negative": 0.00023184565703403162,
+  "rows_with_negative_above_positive": {
+    "old": 6826,
+    "new": 6903
+  },
+  "share_with_negative_above_positive": {
+    "old": 0.11304131820816428,
+    "new": 0.11431646932185145
+  },
+  "teacher_positive_mass_median": {
+    "old": 0.8546588808757881,
+    "new": 0.8507195077527526
+  },
+  "teacher_positive_mass_above_095": {
+    "old": 0.2981038337335431,
+    "new": 0.29350004140101016
+  },
+  "median_margin": {
+    "old": 5.28070626478641,
+    "new": 5.249899272047763
+  },
+  "median_negative_chars": {
+    "old": 756.5,
+    "new": 752.0
+  },
+  "miner_ranks_a_positive_first": 0.8764262648008612,
+  "teacher_ranks_a_positive_first": 0.8915459137202948,
+  "by_origin": {
+    "hard": 301307,
+    "random": 299232,
+    "outside_window": 3311,
+    "old": 0
+  },
+  "pools": {
+    "squadv2-v2": 19008,
+    "karoljez-strict_fast_v1": 24409,
+    "default": 11627
+  },
+  "top_k": 60,
+  "hard": 5,
+  "len_window": [
+    0.5,
+    2.0
+  ],
+  "positive_scores_old_vs_new": {
+    "median_abs_diff": 0.00296783447265625,
+    "p99_abs_diff": 0.12601112725064922,
+    "max_abs_diff": 0.287043060216714
+  }
+}

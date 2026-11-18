@@ -1,0 +1,40 @@
+# m (quantized regime, nDCG@10): the 124 M model with negatives mined by itself
+
+Hypothesis: in the 82 M family negatives mined once by the model itself gave +0.3-0.45 on both task sets and +4.5 on trec-covid (67.02 -> 71.48, `summary_v52.md`). The 124 M model never mined its own: the dose3 rows carry negatives chosen by the 82 M model r2v12, and its trec-covid stands at 67-68. Here R-c' after its dose3 round mines the negatives of all 60 385 dose3 rows (rules, pool and teacher of the dose3 build) and the dose3 round is trained again from the same start with the same config (`arm-b1-rc-d3m`), so the arm compares 1:1 with `arm-b1-rc-d3`. Limits of every comparison: 410 dims/doc and 16807 postings/query; forms on the grid of 0.01, written with both bias keys.
+
+## Candidates
+
+| candidate | measured form | tiny10 | heldout8 | trec-covid | mean of 19 tasks | vs the frozen model | mean of 11 tasks (tiny10 + trec-covid) | vs the frozen model | dims/doc | dims/query | postings/query | within the limits |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| frozen full model A (82 M) | `soup-v20-dqf-bias015` | 65.06 | 43.64 | 72.48 | 56.435 | reference | 65.738 | reference | 371.4 | 123.0 | 13945 | yes |
+| **the dose3 round of R-c' on negatives mined by R-c' itself** | `arm-b1-rc-d3m-bias010` | 65.69 | 43.92 | 69.11 | 56.703 | +0.268 | 65.997 | +0.258 | 385.0 | 130.3 | 15697 | yes |
+| **R-c' after the dose3 round (negatives of the 82 M miner)** | `arm-b1-rc-d3-bias010` | 65.59 | 44.01 | 68.42 | 56.652 | +0.217 | 65.843 | +0.104 | 389.3 | 132.7 | 16355 | yes |
+| fact20 arm from the start of R-c' | `arm-b1-rc-fact20-bias011` | 65.54 | 43.89 | 68.24 | 56.569 | +0.134 | 65.787 | +0.049 | 379.1 | 133.2 | 16007 | yes |
+
+Bold = within the limits and at least 0.2 above the frozen model on the 19 tasks. A dash in the 19-task column = no heldout8 (read on tiny10 and trec-covid only). 23 tasks: frozen model 58.799, R-c' 59.009.
+
+## m0: negatives mined by R-c' for the dose3 rows
+
+`datasets/arms/n5-plus-kj-mined-dose3-mrcd.jsonl`: the 60 385 dose3 rows with negatives mined by `models/arm-b1-rc-d3-bias000` (the raw R-c' after its dose3 round, loaded from the copy with both bias keys), tool and rules of the dose3 build (`bridge/splade_mine_and_score.py`: 5 best + 5 random of the miner's top 60, length window 0.5-2.0 of the positive, pools = the passages of the rows and of `datasets/arms/n5-plus-kj-tens400.jsonl`), teacher unchanged (soup-v9b + PolDense-400M x 84.19441654567078). Check before the training (`results/m/control.json`):
+
+- rows 60385 (queries and positives identical to the dose3 rows); negatives new against the old rows: 55.2 % (rows with all 10 new 0.0 %, with none new 0.0 %)
+- rows with a negative above a positive: new 11.4 % (6903), old 11.3 % (6826); teacher P(pos) at T=2 median: new 0.851, old 0.855; share above 0.95: new 0.294, old 0.298; median margin new 5.25, old 5.28
+- the miner ranks a positive first in 87.6 % of the rows (r2v12 on the new rows of dose3: 86.7 %), the teacher in 89.2 %; positive scores old vs new: median |diff| 0.0030, max 0.2870; median negative length new 752, old 756 chars
+
+## m2: the arm with its own negatives
+
+`arm-b1-rc-d3m`: start `models/arm-b1-rc-s1p4` and config as for `arm-b1-rc-d3` (`b1_rc_d3m_gc.yaml` = `b1_rc_d3_gc.yaml` with the row file and the run directory changed), training time 28929 s (`arm-b1-rc-d3`: 29386 s). Measured form `arm-b1-rc-d3m-bias010`: 65.69 / 43.92 / trec-covid 69.11, mean of the 19 tasks 56.703 at 385.0 dims/doc, 130.3 dims/query, 15697 postings/query. Against R-c' with the negatives of the 82 M miner (`arm-b1-rc-d3-bias010`: 65.59 / 44.01 / 68.42, 56.652): +0.051 on the 19 tasks, +0.69 on trec-covid. The frozen 82 M model: 65.06 / 43.64 / 72.48, 56.435.
+
+## Queue state (m)
+
+```
+chain:m_mine_smoke	ok	-	39s
+chain:m_mine_full	ok	-	346s
+train:arm-b1-rc-d3m	ok	-	28929s
+sparsity:arm-b1-rc-d3m	ok	507.6	27s
+sparsity:arm-b1-rc-d3m-bias010	ok	385.0	25s
+sparsity:arm-b1-rc-d3m-bias005	ok	442.6	26s
+regime:quantized:arm-b1-rc-d3m-bias010:tiny10	ok	65.69 10	725s
+regime:quantized:arm-b1-rc-d3m-bias010:heldout2_treccovid	ok	69.11 1	1617s
+regime:quantized:arm-b1-rc-d3m-bias010:heldout8	ok	43.92 8	2582s
+```
