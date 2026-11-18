@@ -1,0 +1,3 @@
+ref	released ALBERT B (50 M)	arm-hl-dqf-full-s3n5kj-r2d3-bias020	arm-hl-dqf-full-s3n5kj-r2d3	round r2d3, teacher ens400
+e2	new round: dose3 rows, teacher R-c' + PolDense	arm-hl-dqf-full-s3n5kj-r2d3-r3rcd-bias020	arm-hl-dqf-full-s3n5kj-r2d3-r3rcd	one more round of the released ALBERT with R-c' in the teacher
+e2	soup r2d3 + new round	soup-hl-dqf-r2d3-r3rcd-bias020	soup-hl-dqf-r2d3-r3rcd	the released round and the new round, uniform
