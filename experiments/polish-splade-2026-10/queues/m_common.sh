@@ -84,16 +84,17 @@ msummary() {  # msummary COMMIT_MESSAGE: summary_m.md from the candidates and th
 FQROWS=$A/n5-plus-kj-mined-dose3-faq20.jsonl   # the dose3 rows + 20 000 webfaq-v1 rows (80 385), negatives of the 82 M miner
 POOLFAQ="$DRIVE/work/kitchen-data/webfaq-kd-v1/pool-answers.jsonl"
 FQ=arm-b1-rc-faq20; R2N=arm-b1-rc-r2
-w_flag() {  # w_flag: W=1 when the rule holds; written with its numbers to $MD/w.txt
+w_flag() {  # w_flag: W=1 when the rule holds; written with its numbers to $MD/w.txt. The rule since 18.11 late evening (the user's decision, no noise
+           # thresholds): d3m has a higher mean of the 19 tasks than R-c'-d3, by any margin (before: trec-covid +1.5 or 19 tasks +0.1)
     local p; p=$(measured_form "$D3M")
     W=$("$PY" -c "
 import sys
 try:
     t, t0, m, m0 = (float(x) for x in sys.argv[1:5])
-    print(int(t - t0 >= 1.5 or m - m0 >= 0.1))
+    print(int(round(m, 3) > round(m0, 3)))
 except ValueError:
     print(0)" "$(tc "$p")" "$(tc "$RC")" "$(m19 "$p")" "$(m19 "$RC")")
-    WTXT="W = $W: d3m \`${p:-not measured}\` trec-covid $(tc "$p") and 19 tasks $(m19 "$p") against R-c'-d3 \`$RC\` $(tc "$RC") and $(m19 "$RC") (the rule: trec-covid +1.5 or 19 tasks +0.1)"
+    WTXT="W = $W: d3m \`${p:-not measured}\` trec-covid $(tc "$p") and 19 tasks $(m19 "$p") against R-c'-d3 \`$RC\` $(tc "$RC") and $(m19 "$RC") (the rule: a higher mean of the 19 tasks, by any margin)"
     echo "$WTXT" > "$MD/w.txt"
 }
 mine_rows() {  # mine_rows TAG OUT STUDENT ROWS [tool args]: negatives for ROWS mined by models/STUDENT with the tool, rules, pool and teacher of the dose3 build

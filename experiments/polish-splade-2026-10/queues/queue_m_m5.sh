@@ -2,9 +2,9 @@
 # Queue m, stage m5 (about 4 h of training + 1.5 h of measurement): round 2. From the raw weights (both bias keys) of
 # the best 124 M candidate on the 19 tasks (an arm or a soup; R-c'-d3 itself when nothing of the night beats it) one
 # epoch on the dose3 rows with lr 1e-5, the rest of the recipe of R-c'-d3. With W true (d3m better than R-c'-d3:
-# trec-covid +1.5 or 19 tasks +0.1) the negatives are mined again by that candidate (the same rules, pool and teacher)
+# a higher mean of the 19 tasks, by any margin; rule of 18.11 late evening) the negatives are mined again by that candidate (the same rules, pool and teacher)
 # and checked like the first mining; with W false the dose3 rows stay as they are. Measured: tiny10, trec-covid,
-# heldout8 in the first form within the limits. A further cycle is justified only when this round gains at least 0.1
+# heldout8 in the first form within the limits. A further cycle is justified only when this round is above its start (any margin)
 # on the 19 tasks over its start; this stage only says so.
 export QUEUE_TAG=m5 MIN_RAM_GB=6
 export TRAIN_TIMEOUT=${TRAIN_TIMEOUT:-43200}
@@ -45,7 +45,7 @@ pause_point
 arm_cand m5 "$R2N" "round 2: ($SNAME) + one epoch on dose3, lr 1e-5" || { log "  $R2N has no measured form: m5 stops"; exit 1; }
 P="$ARM_PICK"
 GAIN=$("$PY" -c "import sys;print('%+.3f' % (float(sys.argv[1]) - float(sys.argv[2])))" "$(m19 "$P")" "$(m19 "$SLABEL")" 2>/dev/null)
-NEXT="closed: the round gained less than 0.1 over its start"; [ "$(gte "$(m19 "$P")" "$(m19 "$SLABEL")" 0.1)" = 1 ] && NEXT="a further cycle of mining and one round is justified by the rule (gain of at least 0.1); it was not started here"
+NEXT="closed: the round is not above its start on the 19 tasks"; [ "$(gte "$(m19 "$P")" "$(m19 "$SLABEL")" 0.001)" = 1 ] && NEXT="a further cycle of mining and one round is justified by the rule (a higher mean of the 19 tasks than its start, by any margin); it was not started here"
 log "  round 2 $P: $(lbs "$P") / trec-covid $(tc "$P"), 19 tasks $(m19 "$P") ($GAIN over its start $SLABEL $(m19 "$SLABEL")); $NEXT"
 { echo "## m5: round 2"; echo
   echo "$(cat "$MD/w.txt")."; echo

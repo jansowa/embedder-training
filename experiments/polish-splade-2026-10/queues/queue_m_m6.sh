@@ -87,7 +87,12 @@ D3BEST=$RCRAW; DP=$(measured_form "$D3M"); [ -n "$DP" ] && [ "$(gte "$(m19 "$DP"
 S3=soup-b1-3arms; SP=""
 for m in "$D3BEST" "$FA" "$FQ"; do bias000 "$m" || { log "  no copy of $m with both bias keys: no soup"; D3BEST=""; break; }; done
 if [ -n "$D3BEST" ] && mksoup "$S3" uniform "$D3BEST-bias000" "$FA-bias000" "$FQ-bias000"; then
-    B=$(both_keys "$S3") && log "  $S3: mean head bias $B (members about -1.27)"
+    B=$("$PY" -c "
+import sys
+from safetensors import safe_open
+with safe_open(sys.argv[1], 'pt') as f:
+    print('%.4f' % float(f.get_tensor('lm_head.bias').float().mean()))" "models/$S3/model.safetensors" 2>/dev/null)      # the merge tool writes lm_head.bias alone; the measured forms get both keys from biased2
+    [ -n "$B" ] && log "  $S3: mean head bias $B (members about -1.27)"
     if [ -n "$B" ] && [ "$(gte "$B" -1.6)" = 1 ] && [ "$(gte -0.9 "$B")" = 1 ]; then
         to_dd "$S3"
         if form_fit2 "$S3"; then SP="$PICK"; measure19 "$SP"; cand m6 "soup of three arms: $D3BEST + fact20 + faq20" "$SP" "$S3" "uniform average of the raw weights, merged with both bias keys"; fi

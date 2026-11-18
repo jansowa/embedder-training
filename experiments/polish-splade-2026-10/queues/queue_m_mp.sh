@@ -42,6 +42,10 @@ TD="${MP_OUT:-$DRIVE/work/transfer}"; mkdir -p "$TD" || fail "no directory $TD"
 PK=""; for sfx in "" -b -c -d -e -f; do n="transfer-5070-20261119$sfx"; if [ ! -e "$TD/$n" ] && [ ! -e "$TD/$n.tar" ]; then PK="$n"; break; fi; done
 [ -n "$PK" ] || fail "every name transfer-5070-20261119[-b..-f] exists in $TD"
 ST="$TD/$PK"; TAR="$TD/$PK.tar"
+# an earlier package of this day (built before the soups were measured): files that did not change are taken from its
+# directory as hard links (same drive, no second copy on a nearly full disk); the tar still holds them as plain files
+PREV=""; if [ -z "$DRY" ]; then for d in "$TD"/transfer-5070-20261119*/; do [ -d "$d" ] && [ "${d%/}" != "$ST" ] && PREV="${d%/}"; done; fi
+REUSED=0
 MS="$DRIVE/work/kitchen-data/msmarco-rc"
 CORE=(models/arm-b1-rc-s1p4 "models/$SLABEL" "$MS/units" "$DROWS")
 EXTRA=("$MS/mined" "$MROWS")
@@ -63,6 +67,7 @@ put() {  # put SRC DST_REL: a real copy (links followed) of a file or a director
     [ -e "$src" ] || { log "  missing: $src"; MISSING+=("$src"); return 1; }
     mkdir -p "$(dirname "$dst")"
     if [ -n "$DRY" ] && [ "$(du -skL "$src" | cut -f1)" -gt 51200 ]; then echo "rehearsal: $src was not copied" > "$dst.STUB"; return 0; fi
+    if [ -n "$PREV" ] && [ -e "$PREV/$2" ] && diff -rq "$src" "$PREV/$2" > /dev/null 2>&1 && cp -al "$PREV/$2" "$dst" 2>/dev/null; then REUSED=$((REUSED + 1)); return 0; fi
     cp -rL "$src" "$dst" || { log "  the copy of $src FAILED"; MISSING+=("$src"); return 1; }
 }
 
@@ -175,6 +180,7 @@ PYEOF
 cat <<EOF
 # Paczka dla 5070: model 124M po nocy 18/19.11.2026
 
+$([ -n "$PREV" ] && echo "**Ta paczka zastępuje \`$(basename "$PREV").tar\`**, zbudowaną przed pomiarem zup (tamta nie ma wyników zup i kandydata wybierała bez nich)."; [ -n "$PREV" ] && echo)
 Utworzona $(date '+%d.%m.%Y %H:%M') na 3060. Kod: FlagEmbedding \`$HEAD_SHA\` (gałąź \`$BRANCH\`), kuchnia \`${KHEAD:-?}\` (narzędzia kopania są tam niezacommitowane, dlatego jadą jako pliki).
 
 ## W
@@ -183,7 +189,8 @@ Utworzona $(date '+%d.%m.%Y %H:%M') na 3060. Kod: FlagEmbedding \`$HEAD_SHA\` (g
 
 - d3m (\`${D3MF:-brak pomiaru}\`): trec-covid $(tc "$D3MF"), średnia 19 zadań $(m19 "$D3MF")
 - R-c'-d3 (\`$RC\`): trec-covid $(tc "$RC"), średnia 19 zadań $(m19 "$RC")
-- różnica: trec-covid $(num d "$(tc "$D3MF")" "$(tc "$RC")") (próg +1,5), 19 zadań $(num d "$(m19 "$D3MF")" "$(m19 "$RC")") (próg +0,1); W jest spełniony, gdy przekroczony jest choć jeden próg
+- różnica: 19 zadań $(num d "$(m19 "$D3MF")" "$(m19 "$RC")"), trec-covid $(num d "$(tc "$D3MF")" "$(tc "$RC")")
+- reguła (decyzja z 18.11 wieczorem, bez progów szumu): W jest spełniony, gdy d3m ma wyższą średnią 19 zadań niż R-c'-d3, z dowolną przewagą. Ta sama zasada wybiera kandydata. Według wcześniejszej reguły z progami (trec-covid +1,5 albo 19 zadań +0,1) W nie byłby spełniony.
 
 ## Kandydat w punkcie 2
 
@@ -299,11 +306,14 @@ tar -cf "$TAR.tmp" -C "$TD" "$PK" && mv "$TAR.tmp" "$TAR" || fail "tar failed"
 cp "$ST/SHA256SUMS" "$TD/$PK.SHA256SUMS"
 ( cd "$TD" && sha256sum "$PK.tar" > "$PK.tar.sha256" )
 [ -z "$DRY" ] && cp "$ST/README.md" "$MD/package_5070_README.md"
+[ -z "$DRY" ] && { echo "Aktualna paczka dla 5070: $PK.tar (utworzona $(date '+%d.%m.%Y %H:%M'); kandydat $SLABEL; W: $WLINE)."
+    [ -n "$PREV" ] && echo "Wcześniejsze paczki z tego dnia są nieaktualne (zbudowane przed pomiarem zup); nie przenoś ich."; } > "$TD/KTORA-PACZKA-5070.txt"
 SIZE=$(du -h "$TAR" | cut -f1)
 {
     echo "package: $TAR ($SIZE, $NF files); sha256 $(cut -d' ' -f1 "$TD/$PK.tar.sha256")"
     echo "next to it: $TD/$PK.tar.sha256, $TD/$PK.SHA256SUMS; unpacked copy: $ST"
     echo "candidate: $SLABEL ($SNAME); W = $W ($WLINE)"
+    [ -n "$PREV" ] && echo "replaces $(basename "$PREV").tar; $REUSED unchanged item(s) are hard links to its directory"
     [ "${#MISSING[@]}" = 0 ] || echo "missing: ${MISSING[*]}"
 } > "$NOTE"
 while read -r l; do log "  $l"; done < "$NOTE"
