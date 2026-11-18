@@ -25,6 +25,10 @@ Bold = within the limits and at least 0.2 above the frozen model on the 19 tasks
 
 `arm-b1-rc-d3m`: start `models/arm-b1-rc-s1p4` and config as for `arm-b1-rc-d3` (`b1_rc_d3m_gc.yaml` = `b1_rc_d3_gc.yaml` with the row file and the run directory changed), training time 28929 s (`arm-b1-rc-d3`: 29386 s). Measured form `arm-b1-rc-d3m-bias010`: 65.69 / 43.92 / trec-covid 69.11, mean of the 19 tasks 56.703 at 385.0 dims/doc, 130.3 dims/query, 15697 postings/query. Against R-c' with the negatives of the 82 M miner (`arm-b1-rc-d3-bias010`: 65.59 / 44.01 / 68.42, 56.652): +0.051 on the 19 tasks, +0.69 on trec-covid. The frozen 82 M model: 65.06 / 43.64 / 72.48, 56.435.
 
+## m3: soups
+
+Uniform averages of the raw weights, merged from the copies with both bias keys (`-bias000`); mean head bias of the soups:  (members about -1.27). Each soup was read on tiny10 and trec-covid in its first form within the limits; heldout8 went to the best of them on those 11 tasks: `none`  /  / trec-covid , mean of the 19 tasks  (R-c' 56.652, frozen model 56.435).
+
 ## Queue state (m)
 
 ```
