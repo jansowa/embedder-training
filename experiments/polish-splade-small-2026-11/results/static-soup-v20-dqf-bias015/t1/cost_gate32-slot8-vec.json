@@ -1,0 +1,143 @@
+{
+  "index": "full",
+  "index_path": "models/soup-v20-dqf-bias015",
+  "n_docs": 1350,
+  "n_queries": 1350,
+  "tasks": "standard cost sample",
+  "symmetric": {
+    "doc_active_mean": 378.5362962962963,
+    "query_active_mean": 122.98148148148148,
+    "query_active_median": 70.0,
+    "postings_per_query": 13945.037777777778,
+    "postings_per_query_median": 9138.5,
+    "postings_per_query_p95": 44971.549999999974,
+    "query_weight_sum_mean": 55.02982711791992,
+    "per_task": {
+      "maupqa-gpt3-cc": {
+        "n": 150,
+        "query_active_mean": 64.54666666666667,
+        "postings_per_query": 8356.66
+      },
+      "maupqa-mkqa": {
+        "n": 150,
+        "query_active_mean": 62.62,
+        "postings_per_query": 7447.886666666666
+      },
+      "maupqa-poleval2021-pairs": {
+        "n": 150,
+        "query_active_mean": 66.60666666666667,
+        "postings_per_query": 7700.793333333333
+      },
+      "maupqa-templates": {
+        "n": 150,
+        "query_active_mean": 66.17333333333333,
+        "postings_per_query": 7701.306666666666
+      },
+      "arguana-pl": {
+        "n": 150,
+        "query_active_mean": 465.06,
+        "postings_per_query": 44569.64
+      },
+      "nfcorpus-pl": {
+        "n": 150,
+        "query_active_mean": 57.653333333333336,
+        "postings_per_query": 7752.453333333333
+      },
+      "scifact-pl": {
+        "n": 150,
+        "query_active_mean": 177.26,
+        "postings_per_query": 21781.96
+      },
+      "gpt-exams": {
+        "n": 150,
+        "query_active_mean": 68.98666666666666,
+        "postings_per_query": 9744.793333333333
+      },
+      "poleval-2022-test-A-allegro-faq": {
+        "n": 75,
+        "query_active_mean": 78.6,
+        "postings_per_query": 10440.893333333333
+      },
+      "poleval-2022-test-B-allegro-faq": {
+        "n": 75,
+        "query_active_mean": 77.25333333333333,
+        "postings_per_query": 10458.8
+      }
+    },
+    "without_arguana": {
+      "n": 1200,
+      "query_active_mean": 80.22166666666666,
+      "postings_per_query": 10116.9625
+    }
+  },
+  "pairs": {
+    "gate32-slot8-vec": {
+      "doc_active_mean": 378.5362962962963,
+      "query_active_mean": 86.10740740740741,
+      "query_active_median": 48.0,
+      "postings_per_query": 11254.782222222222,
+      "postings_per_query_median": 7215.0,
+      "postings_per_query_p95": 43134.15,
+      "query_weight_sum_mean": 38.711666107177734,
+      "per_task": {
+        "maupqa-gpt3-cc": {
+          "n": 150,
+          "query_active_mean": 37.94,
+          "postings_per_query": 5998.36
+        },
+        "maupqa-mkqa": {
+          "n": 150,
+          "query_active_mean": 47.89333333333333,
+          "postings_per_query": 6865.086666666667
+        },
+        "maupqa-poleval2021-pairs": {
+          "n": 150,
+          "query_active_mean": 54.586666666666666,
+          "postings_per_query": 7604.1866666666665
+        },
+        "maupqa-templates": {
+          "n": 150,
+          "query_active_mean": 58.446666666666665,
+          "postings_per_query": 7930.5
+        },
+        "arguana-pl": {
+          "n": 150,
+          "query_active_mean": 363.82,
+          "postings_per_query": 42539.10666666667
+        },
+        "nfcorpus-pl": {
+          "n": 150,
+          "query_active_mean": 27.413333333333334,
+          "postings_per_query": 3586.4733333333334
+        },
+        "scifact-pl": {
+          "n": 150,
+          "query_active_mean": 96.7,
+          "postings_per_query": 12672.426666666666
+        },
+        "gpt-exams": {
+          "n": 150,
+          "query_active_mean": 44.013333333333335,
+          "postings_per_query": 7090.82
+        },
+        "poleval-2022-test-A-allegro-faq": {
+          "n": 75,
+          "query_active_mean": 44.49333333333333,
+          "postings_per_query": 7068.626666666667
+        },
+        "poleval-2022-test-B-allegro-faq": {
+          "n": 75,
+          "query_active_mean": 43.81333333333333,
+          "postings_per_query": 6943.533333333334
+        }
+      },
+      "without_arguana": {
+        "n": 1200,
+        "query_active_mean": 51.39333333333333,
+        "postings_per_query": 7344.241666666667
+      },
+      "query_path": "models/static2-soup-v20-dqf-bias015/gate32-slot8-vec",
+      "query_kind": "static encoder, format 2"
+    }
+  }
+}

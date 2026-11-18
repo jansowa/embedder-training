@@ -17,6 +17,11 @@ table's vector ``s``:
 agreement with the teacher's ranking of each row's candidates); ``oracle-model`` writes a folder that the PIRB fork
 loads as a query model (``PIRB_QUERY_MODEL``), so the same four are measured as nDCG@10 on a task set.
 
+``prf`` measures pseudo-relevance feedback (Rocchio) on the same held-out rows: the student's vector ``s`` ranks the
+candidates of its row, ``f`` is the mean vector of its k best passages cut to its m heaviest dimensions and scaled to
+the norm of ``s``, and the candidates are ranked again with ``s + beta * f``. It changes the search (a second pass
+over the index), not the encoder: information for a later version, nothing that enters a package.
+
 ``coverage`` reads only the tokenizer and the table (CPU, no model): how many words of a text sample fall back to
 subword pieces because they own no row, how many adjacent word pairs own a row, how many token occurrences meet a
 row that does not write the token's own dimension. Run it on query-like texts that the table was not built from.
@@ -192,6 +197,90 @@ def coverage(model, tokenizer, texts: list[str], batch_size: int = 1024, show: i
     }
 
 
+def rocchio(student: torch.Tensor, docs: torch.Tensor, candidates: list[list[int]], k: int, m: int, beta: float, qf: float) -> torch.Tensor:
+    """``s + beta * f`` per query: ``f`` = the mean of the k candidates the quantized ``s`` scores highest, its m heaviest
+    dimensions only, scaled to the norm of ``s``. ``candidates[b]`` are the columns of ``docs`` that belong to query b."""
+    scores = (torch.round(student * qf) / qf) @ docs.T
+    out = student.clone()
+    for b, cols in enumerate(candidates):
+        if not cols or beta == 0.0:
+            continue
+        cols_t = torch.as_tensor(cols, device=docs.device)
+        best = cols_t[torch.topk(scores[b, cols_t], min(k, len(cols))).indices]
+        feedback = docs[best].to(student.dtype).mean(dim=0)
+        values, dims = torch.topk(feedback, min(m, feedback.numel()))
+        cut = torch.zeros_like(feedback)
+        cut[dims] = values
+        norm = float(cut.norm())
+        if norm > 0.0:
+            out[b] = student[b] + beta * cut * (float(student[b].norm()) / norm)
+    return out
+
+
+def pool_prf(pool_dir: Path, model_dir: Path, ks: list[int], ms: list[int], betas: list[float], val_rows: int = 2000, seed: int = 42,
+             device: str = "cpu", batch_size: int = 128) -> dict[str, Any]:
+    """The student, the teacher and every (k, m, beta) of ``rocchio`` on the held-out rows of ``pool_oracles``."""
+    from transformers import AutoTokenizer
+
+    from distill.static_pool import load_pool
+    from distill.static_query import load_static_encoder
+    from distill.train_static import StaticTrainer
+
+    pool = load_pool(pool_dir)
+    if pool.queries is None:
+        raise ValueError(f"{pool_dir} has no teacher query vectors (static_pool --teacher-queries, or a mined pool).")
+    tokenizer = AutoTokenizer.from_pretrained(model_dir)
+    model = load_static_encoder(model_dir, device).eval()
+    target = "rows" if any(r["scores"] is not None for r in pool.rows) else "splade"
+    trainer = StaticTrainer(pool, model, tokenizer, argparse.Namespace(target=target, learn_scale=False, teacher_scale=1.0, device=device))
+    ids = [i for i in range(len(pool.rows)) if trainer.usable(i)]
+    random.Random(seed).shuffle(ids)
+    val_ids = ids[:val_rows]
+
+    def variant(k: int, m: int, beta: float):
+        def query_fn(batch: dict[str, Any]) -> torch.Tensor:
+            with torch.no_grad():
+                student = trainer.student_queries(batch["rows"])
+                return rocchio(student, batch["docs"], [[batch["col"][d] for d in r["docs"]] for r in batch["rows"]], k, m, beta, trainer.qf)
+
+        return query_fn
+
+    result: dict[str, Any] = {
+        "pool": str(pool_dir), "model": str(model_dir), "rows": len(val_ids), "seed": seed, "agreement_with": target,
+        "student": trainer.evaluate(val_ids, batch_size=batch_size),
+        "teacher": trainer.evaluate(val_ids, use_teacher_queries=True, batch_size=batch_size),
+        "prf": [],
+    }
+    for k in ks:
+        for m in ms:
+            for beta in betas:
+                result["prf"].append({"k": k, "m": m, "beta": beta, **trainer.evaluate(val_ids, batch_size=batch_size, query_fn=variant(k, m, beta))})
+    result["best_top1"] = max(result["prf"], key=lambda r: r["top1_agreement"]) if result["prf"] else None
+    return result
+
+
+def prf_main(args: argparse.Namespace) -> int:
+    try:
+        result = pool_prf(args.pool, args.model, [int(x) for x in args.k.split(",")], [int(x) for x in args.m.split(",")], [float(x) for x in args.beta.split(",")],
+                          args.val_rows, args.seed, args.device, args.batch_size)
+    except ValueError as error:
+        print(f"[ERROR] {error}", file=sys.stderr)
+        return 2
+    print(f"{'query side':22s} {'top1':>7s} {'tau':>7s} {'mrr':>7s} {'dims/q':>8s} {'post.frac':>10s}")
+    rows = [("student", result["student"])] + [(f"k={r['k']} m={r['m']} beta={r['beta']}", r) for r in result["prf"]] + [("teacher", result["teacher"])]
+    for name, r in rows:
+        print(f"{name:22s} {r['top1_agreement']:7.4f} {r['kendall_tau']:7.4f} {r['mrr']:7.4f} {r['dims_per_query']:8.1f} {r['postings_fraction']:10.3f}")
+    b = result["best_top1"]
+    if b:
+        print("best top1: k=%d m=%d beta=%s: top1 %.4f, tau %.4f, mrr %.4f, %.1f dims/query (student: top1 %.4f, tau %.4f, mrr %.4f, %.1f dims/query)" % (
+            b["k"], b["m"], b["beta"], b["top1_agreement"], b["kendall_tau"], b["mrr"], b["dims_per_query"],
+            result["student"]["top1_agreement"], result["student"]["kendall_tau"], result["student"]["mrr"], result["student"]["dims_per_query"]))
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return 0
+
+
 def oracles_main(args: argparse.Namespace) -> int:
     try:
         result = pool_oracles(args.pool, args.model, args.val_rows, args.seed, args.device, args.batch_size)
@@ -248,6 +337,17 @@ def main(argv: list[str] | None = None) -> int:
     o.add_argument("--batch-size", type=int, default=128)
     o.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     o.add_argument("--out", type=Path, default=None)
+    f = sub.add_parser("prf", help="pseudo-relevance feedback (Rocchio) on the held-out rows of a pool")
+    f.add_argument("--pool", type=Path, required=True)
+    f.add_argument("--model", type=Path, required=True, help="static query encoder folder")
+    f.add_argument("--k", default="3,5,10", help="comma list: feedback passages")
+    f.add_argument("--m", default="16,32,64", help="comma list: dimensions kept of the feedback vector")
+    f.add_argument("--beta", default="0.1,0.2,0.4", help="comma list: weight of the feedback vector (scaled to the norm of the query vector)")
+    f.add_argument("--val-rows", type=int, default=2000)
+    f.add_argument("--seed", type=int, default=42)
+    f.add_argument("--batch-size", type=int, default=128)
+    f.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    f.add_argument("--out", type=Path, default=None)
     m = sub.add_parser("oracle-model", help="write a query-model folder for the PIRB fork")
     m.add_argument("--table", type=Path, required=True)
     m.add_argument("--teacher", type=Path, required=True, help="the document model (its query side is the teacher)")
@@ -264,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--show", type=int, default=30, help="most frequent uncovered words to list")
     c.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
-    return {"oracles": oracles_main, "oracle-model": oracle_model_main, "coverage": coverage_main}[args.command](args)
+    return {"oracles": oracles_main, "oracle-model": oracle_model_main, "coverage": coverage_main, "prf": prf_main}[args.command](args)
 
 
 if __name__ == "__main__":

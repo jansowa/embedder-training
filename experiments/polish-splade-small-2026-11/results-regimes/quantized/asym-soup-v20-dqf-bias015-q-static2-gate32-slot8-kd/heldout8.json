@@ -1,0 +1,21 @@
+{
+  "regime": "quantized",
+  "label": "asym-soup-v20-dqf-bias015-q-static2-gate32-slot8-kd",
+  "model": "/home/jsowa/work/FlagEmbedding/models/soup-v20-dqf-bias015",
+  "taskset": "heldout8",
+  "max_seq_length": null,
+  "query_model": "models/static2-soup-v20-dqf-bias015/gate32-slot8-kd",
+  "min_weight": 0.0,
+  "tasks": {
+    "maupqa-gpt3.5-cc": 19.189074825544374,
+    "maupqa-multilingual-NLI": 13.853768663084054,
+    "mfaq": 56.69257020588954,
+    "poleval-2022-test-A-legal-questions": 76.15117917130894,
+    "maupqa-wiki-def": 61.209120623175686,
+    "scidocs-pl": 13.471937662180238,
+    "maupqa-1z10": 45.46476550376204,
+    "fiqa-pl": 28.341300499210377
+  },
+  "n_tasks": 8,
+  "mean_ndcg@10": 39.29671464426941
+}

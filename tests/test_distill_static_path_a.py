@@ -235,6 +235,28 @@ def test_pool_oracles_report_every_query_side(tiny, tmp_path):
     assert json.loads((tmp_path / "o.json").read_text())["student"] == result["student"]
 
 
+def test_rocchio_adds_the_cut_and_scaled_feedback_of_the_best_candidates():
+    from distill.static_diag import rocchio
+
+    student = torch.tensor([[3.0, 0.0, 4.0, 0.0], [1.0, 0.0, 0.0, 0.0]])
+    docs = torch.tensor([[1.0, 0.0, 0.0, 6.0], [0.0, 5.0, 0.0, 0.0], [2.0, 0.0, 2.0, 8.0]])
+    out = rocchio(student, docs, [[0, 1, 2], []], k=2, m=1, beta=0.5, qf=100)
+    # query 0: the best two candidates are 2 (14) and 0 (3); their mean is [1.5, 0, 1, 7]; one dimension is kept and scaled to |s| = 5
+    assert out[0].tolist() == pytest.approx([3.0, 0.0, 4.0, 2.5]) and out[1].tolist() == [1.0, 0.0, 0.0, 0.0]
+    assert torch.equal(rocchio(student, docs, [[0, 1, 2], [1]], k=2, m=4, beta=0.0, qf=100), student)
+
+
+def test_pool_prf_with_no_feedback_weight_is_the_student(tiny, tmp_path):
+    from distill.static_diag import pool_prf
+
+    result = pool_prf(tiny / "pool", tiny / "init", ks=[2], ms=[4], betas=[0.0, 0.5], val_rows=10, device="cpu")
+    zero, half = result["prf"]
+    assert {key: zero[key] for key in result["student"]} == result["student"] and half["rows"] == 10
+    assert diag_main(["prf", "--pool", str(tiny / "pool"), "--model", str(tiny / "init"), "--k", "2", "--m", "4", "--beta", "0.5", "--val-rows", "10", "--device", "cpu",
+                      "--out", str(tmp_path / "p.json")]) == 0
+    assert json.loads((tmp_path / "p.json").read_text())["prf"][0] == half
+
+
 def test_oracle_model_folder_names_the_table_and_the_teacher(tiny, tmp_path):
     assert diag_main(["oracle-model", "--table", str(tiny / "init"), "--teacher", str(tiny / "t"), "--mode", "support", "--out", str(tmp_path / "o")]) == 0
     config = json.loads((tmp_path / "o" / "static_oracle.json").read_text())

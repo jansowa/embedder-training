@@ -1,0 +1,29 @@
+{
+  "model": "models/static2-soup-v20-dqf-bias015/gate32-slot8-kd-m96",
+  "rows": 153343,
+  "k": 8,
+  "live_rows": 153225,
+  "active_slots": 1065079,
+  "slots_per_live_row": 6.95,
+  "rows_with_self_slot": 27906,
+  "weight_mean": 0.8083,
+  "weight_max": 4.0263,
+  "format": "static-sparse-query/2",
+  "pooling": "max",
+  "signed": false,
+  "threshold": 0.0,
+  "phrase_mode": "add",
+  "pair_key": "exact",
+  "pair_window": 1,
+  "ctx_dim": 32,
+  "slot_ctx_dim": 8,
+  "top_m": 96,
+  "length_scale": null,
+  "negative_slots": 0,
+  "extra_parameters": 16474559,
+  "megabytes": 79.12,
+  "beyond_format_1": [
+    "context gate",
+    "top_m"
+  ]
+}

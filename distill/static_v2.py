@@ -19,9 +19,12 @@ options computes exactly what format 1 computes; each one is a separate switch, 
                          projection of c (which of a row's expansions fit this query);
   length_edges           one learned multiplier of the expansion slots (every slot that is not a token's own
                          dimension) per query-length bucket;
-  top_m                  only the m heaviest dimensions of the pooled vector are kept.
+  top_m                  only the m heaviest dimensions of the pooled vector are kept;
+  vote                   a pooled dimension is multiplied by 1 + gamma * log(n), n = the number of the query's rows
+                         whose active slot writes it (one learned scalar gamma): what many rows agree on weighs more.
+                         A row counts once per query, as under sum pooling.
 
-Gates start at exactly 1 (zero gate vectors), the threshold at 0 and the length multipliers at 1: a converted table
+Gates start at exactly 1 (zero gate vectors), the threshold and gamma at 0 and the length multipliers at 1: a converted table
 is the starting point of every experiment and training can only move away from it.
 
 Files: ``static_query_v2.json`` + ``static_query_v2.safetensors`` + the tokenizer. A folder carries one format;
@@ -78,7 +81,7 @@ FORMAT = "static-sparse-query/2"
 WEIGHTS_V2_NAME = "static_query_v2.safetensors"
 PHRASE_MODES = ("add", "replace")
 PAIR_KEYS = ("exact", "first")
-EXTRA_TENSORS = ("ctx_emb", "gate_vec", "gate_bias", "ctx_proj", "slot_gate", "length_scale")
+EXTRA_TENSORS = ("ctx_emb", "gate_vec", "gate_bias", "ctx_proj", "slot_gate", "length_scale", "vote_gamma")
 
 
 def phrase_keys_v2(ids: list[int], word_ids: list[int | None], punct: np.ndarray, max_words: int, pair_key: str = "exact", pair_window: int = 1) -> list[tuple[tuple[int, ...], list[int]]]:
@@ -121,6 +124,7 @@ class StaticQueryEncoderV2(nn.Module):
         slot_ctx_dim: int = 0,
         length_edges: tuple[int, ...] | list[int] = (),
         top_m: int = 0,
+        vote: bool = False,
         add_special_tokens: bool = True,
         max_length: int = 128,
         meta: dict[str, Any] | None = None,
@@ -156,6 +160,7 @@ class StaticQueryEncoderV2(nn.Module):
         self.threshold = nn.Parameter(torch.tensor(float(threshold)), requires_grad=self.learn_threshold)
         self.phrase_mode, self.pair_key, self.pair_window = phrase_mode, pair_key, int(pair_window)
         self.ctx_dim, self.slot_ctx_dim, self.top_m = int(ctx_dim), int(slot_ctx_dim), int(top_m)
+        self.vote = bool(vote)
         self.add_special_tokens = add_special_tokens
         self.max_length = int(max_length)
         self.meta = dict(meta or {})
@@ -195,6 +200,8 @@ class StaticQueryEncoderV2(nn.Module):
         self.register_buffer("length_edges", torch.tensor(edges, dtype=torch.long) if edges else None)
         if edges:
             self.length_scale = tensor("length_scale", (len(edges) + 1,), "ones")
+        if self.vote:
+            self.vote_gamma = tensor("vote_gamma", (1,), "zeros")
 
     # ------------------------------------------------------------------ shape and bookkeeping
 
@@ -208,13 +215,14 @@ class StaticQueryEncoderV2(nn.Module):
 
     @property
     def dedupe(self) -> bool:
-        """Under sum pooling a row counts once per query (the credit init counts it once per text)."""
-        return self.pooling == "sum"
+        """Under sum pooling a row counts once per query (the credit init counts it once per text); so it does when rows
+        vote (under max pooling a repeated row changes nothing else)."""
+        return self.pooling == "sum" or self.vote
 
     @property
     def gain_foldable(self) -> bool:
         """A per-dimension multiplier of the output can be folded into the weights (``train_static --dim-gain``)."""
-        return float(self.threshold) == 0.0 and not self.learn_threshold and self.top_m == 0
+        return float(self.threshold) == 0.0 and not self.learn_threshold and self.top_m == 0 and not self.vote
 
     def active_slot_mask(self) -> torch.Tensor:
         values = self.values.detach()
@@ -231,7 +239,7 @@ class StaticQueryEncoderV2(nn.Module):
             "pooling": self.pooling, "signed": self.signed, "threshold": float(self.threshold), "learn_threshold": self.learn_threshold,
             "phrase_mode": self.phrase_mode, "pair_key": self.pair_key, "pair_window": self.pair_window, "ctx_dim": self.ctx_dim,
             "slot_ctx_dim": self.slot_ctx_dim, "length_edges": self.length_edges.tolist() if self.length_edges is not None else [],
-            "top_m": self.top_m, "add_special_tokens": self.add_special_tokens, "max_length": self.max_length,
+            "top_m": self.top_m, "vote": self.vote, "add_special_tokens": self.add_special_tokens, "max_length": self.max_length,
             "phrase_max_words": self.phrase_max_words, "base_rows": self.base_rows,
         }
 
@@ -245,6 +253,7 @@ class StaticQueryEncoderV2(nn.Module):
             format=FORMAT, pooling=self.pooling, signed=self.signed, threshold=round(float(self.threshold), 5), phrase_mode=self.phrase_mode,
             pair_key=self.pair_key, pair_window=self.pair_window, ctx_dim=self.ctx_dim, slot_ctx_dim=self.slot_ctx_dim, top_m=self.top_m,
             length_scale=[round(float(x), 4) for x in self.length_scale.detach()] if self.length_scale is not None else None,
+            vote_gamma=round(float(self.vote_gamma.detach()), 5) if self.vote_gamma is not None else None,
             negative_slots=int((self.slot_mask & (self.values.detach() < 0)).sum()) if self.signed else 0,
             extra_parameters=sum(p.numel() for p in self.trainable_parameters()["extra"]),
             megabytes=round(sum(t.numel() * t.element_size() for t in tensors.values()) / 1e6, 2),
@@ -287,6 +296,10 @@ class StaticQueryEncoderV2(nn.Module):
             out = out.scatter_reduce(1, idx.reshape(batch, -1), val.reshape(batch, -1), reduce="amax", include_self=True)
         else:
             out = out.scatter_add(1, idx.reshape(batch, -1), val.reshape(batch, -1))
+        if self.vote_gamma is not None:  # the rows that write a dimension vote for it; gamma = 0 multiplies by exactly 1
+            wrote = (val != 0).reshape(batch, -1).to(val.dtype)
+            votes = val.new_zeros(batch, self.output_dim).scatter_add(1, idx.reshape(batch, -1), wrote)
+            out = out * (1.0 + self.vote_gamma * torch.log(votes.clamp_min(1.0))).clamp_min(0.0)
         if self.signed or self.learn_threshold or float(self.threshold) != 0.0:
             out = torch.relu(out - self.threshold.clamp_min(0.0))
         if 0 < self.top_m < self.output_dim:
@@ -389,6 +402,7 @@ class StaticQueryEncoderV2(nn.Module):
         tensors = load_file(str(model_dir / WEIGHTS_V2_NAME))
         options = {key: config[key] for key in ("pooling", "signed", "learn_threshold", "phrase_mode", "pair_key", "pair_window", "ctx_dim", "slot_ctx_dim",
                                                 "length_edges", "top_m", "add_special_tokens", "max_length", "phrase_max_words", "base_rows")}
+        options["vote"] = bool(config.get("vote", False))  # folders written before the switch existed have no such key
         model = cls(
             tensors["indices"], tensors["values"], config["output_dim"], tensors.get("slot_mask"), threshold=float(tensors["threshold"][0]),
             meta=config.get("meta"), phrases=unpack_phrases(tensors["phrase_pieces"], tensors["phrase_offsets"]) if "phrase_pieces" in tensors else None,
@@ -418,6 +432,8 @@ class StaticQueryEncoderV2(nn.Module):
                 extra[name] = t
             elif name == "length_scale" and probe["edges"] == (self.length_edges.tolist() if self.length_edges is not None else []):
                 extra[name] = t
+            elif name == "vote_gamma" and merged.get("vote"):
+                extra[name] = t
         return StaticQueryEncoderV2(self.indices.cpu(), self.values.detach().cpu(), self.output_dim, self.slot_mask.cpu(), extra=extra, **merged)
 
     def with_table(self, indices: torch.Tensor, values: torch.Tensor, slot_mask: torch.Tensor, meta: dict[str, Any] | None = None) -> "StaticQueryEncoderV2":
@@ -438,6 +454,8 @@ class StaticQueryEncoderV2(nn.Module):
             used.append("phrase_mode")
         if self.phrase_max_words >= 2 and (self.pair_key != "exact" or self.pair_window != 1):
             used.append("pair keys")
+        if self.vote:
+            used.append("vote multiplier")
         if self.ctx_dim:
             used.append("context gate")
         if self.length_scale is not None:
@@ -502,7 +520,7 @@ def residual_phrase_rows(acc: CreditAccumulator, base: int, phrases: list[tuple[
 
 # ---------------------------------------------------------------------- command line
 
-SWITCHES = ("pooling", "signed", "threshold", "learn_threshold", "phrase_mode", "ctx_dim", "slot_ctx_dim", "length_edges", "top_m")
+SWITCHES = ("pooling", "signed", "threshold", "learn_threshold", "phrase_mode", "ctx_dim", "slot_ctx_dim", "length_edges", "top_m", "vote")
 
 
 def add_switches(parser: argparse.ArgumentParser) -> None:
@@ -515,6 +533,7 @@ def add_switches(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--slot-ctx-dim", type=int, default=None, help="size of the projected context of the per-slot gates (0 = none)")
     parser.add_argument("--length-edges", default=None, help="comma list of token counts that split queries into length buckets, e.g. 6,10,16,32")
     parser.add_argument("--top-m", type=int, default=None)
+    parser.add_argument("--vote", action="store_true", default=None, help="multiply a pooled dimension by 1 + gamma * log(rows that write it); gamma is learned, 0 at the start")
     parser.add_argument("--seed", type=int, default=0, help="initialisation of the context embeddings")
 
 
@@ -644,4 +663,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # under `python -m` this file is `__main__`; its classes are not the ones `load_static_encoder` returns, so an
+    # isinstance check against them fails and `convert` would rebuild a gated encoder as a plain table
+    from distill.static_v2 import main as _main
+
+    sys.exit(_main())

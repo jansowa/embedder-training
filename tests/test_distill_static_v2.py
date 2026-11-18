@@ -142,6 +142,30 @@ def test_gates_and_multipliers_start_as_the_identity():
     assert float(v2.gate_vec.grad.abs().sum()) > 0 and float(v2.length_scale.grad.abs().sum()) > 0
 
 
+def test_vote_multiplier_is_the_identity_at_zero_and_counts_the_rows_that_write_a_dimension(tmp_path):
+    indices = torch.tensor([[0, 1], [0, 2], [1, 3]])
+    values = torch.tensor([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])
+    ids, mask = torch.tensor([[0, 1, 2], [2, 2, 0]]), torch.tensor([[1, 1, 1], [1, 0, 1]])
+    plain = StaticQueryEncoderV2(indices, values, 4)
+    vote = StaticQueryEncoderV2(indices, values, 4, vote=True)
+    assert vote.dedupe and not plain.dedupe and float(vote.vote_gamma) == 0.0 and vote.beyond_v1() == ["vote multiplier"]
+    assert torch.equal(vote(ids, mask), plain(ids, mask))
+    assert vote.vote_gamma in vote.trainable_parameters()["extra"] and vote.stats()["extra_parameters"] == 1
+    with torch.no_grad():
+        vote.vote_gamma.fill_(0.5)
+    two = 1.0 + 0.5 * math.log(2.0)
+    out = vote(ids, mask)
+    assert out[0].tolist() == pytest.approx([3.0 * two, 5.0 * two, 4.0, 6.0])  # dimensions 0 and 1 are written by two rows
+    assert out[1].tolist() == pytest.approx([1.0, 5.0 * two, 0.0, 6.0])  # rows 2 and 0: only dimension 1 is shared
+    vote.save(tmp_path / "v")
+    loaded = load_static_encoder(tmp_path / "v")
+    assert loaded.vote and torch.equal(loaded(ids, mask), out) and loaded.stats()["vote_gamma"] == 0.5
+    assert float(loaded.reconfigured(top_m=2).vote_gamma) == 0.5 and loaded.reconfigured(vote=False).vote_gamma is None
+    with torch.no_grad():
+        vote.vote_gamma.fill_(-9.0)
+    assert float(vote(ids, mask).min()) >= 0.0  # the multiplier never turns a weight negative
+
+
 def test_invalid_switch_combinations_are_refused():
     indices, values, mask, dim = random_table()
     with pytest.raises(ValueError):
@@ -351,6 +375,28 @@ def test_convert_cli_adds_switches_and_export_v1_refuses_them(tiny, tmp_path):
     assert v2_main(["export-v1", "--model", str(tmp_path / "gate"), "--out", str(tmp_path / "no")]) == 2
     assert v2_main(["convert", "--model", str(tiny / "v1"), "--out", str(tmp_path / "bad"), "--signed"]) == 2  # max pooling cannot be signed
     assert v2_main(["stats", "--model", str(tmp_path / "gate")]) == 0
+
+
+def test_convert_run_as_a_module_keeps_the_gates_of_a_format_2_folder(tiny, tmp_path):
+    # `python -m distill.static_v2` used to see its own classes as `__main__.*`: the isinstance check on the loaded encoder
+    # failed and convert rebuilt a gated encoder as a plain table (queue t1, 18.11: the top-m arms lost their gates)
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    from transformers import AutoTokenizer
+
+    assert v2_main(["convert", "--model", str(tiny / "v1"), "--out", str(tmp_path / "gate"), "--ctx-dim", "8", "--slot-ctx-dim", "2", "--length-edges", "4,7"]) == 0
+    gate = load_static_encoder(tmp_path / "gate")
+    randomize(gate)
+    gate.save(tmp_path / "trained", AutoTokenizer.from_pretrained(tiny / "v1"))
+    done = subprocess.run([sys.executable, "-m", "distill.static_v2", "convert", "--model", str(tmp_path / "trained"), "--out", str(tmp_path / "top"), "--top-m", "5"],
+                          cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    top = load_static_encoder(tmp_path / "top")
+    assert isinstance(top, StaticQueryEncoderV2) and (top.ctx_dim, top.slot_ctx_dim, top.top_m) == (8, 2, 5)
+    for name in ("ctx_emb", "gate_vec", "gate_bias", "ctx_proj", "slot_gate", "length_scale"):
+        assert torch.equal(getattr(top, name), getattr(gate, name)), name
 
 
 @pytest.mark.parametrize("rows", ["credit", "residual"])

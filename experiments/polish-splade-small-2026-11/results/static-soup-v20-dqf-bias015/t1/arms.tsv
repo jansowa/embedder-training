@@ -1,0 +1,10 @@
+phr2-k8-kd-r2-sum	B1a: sum instead of maximum over the rows, no training
+phr2-k8-kd-r2-replace-kd	B2: phrase mode replace, 3 epochs on pool r2
+gate32s-kd	B3: d = 32; vector stage cosine 0.8935 (4 epochs), then 3 epochs on pool r2
+gate64-kd	B3: d = 64; vector stage cosine 0.8940 (4 epochs), then 3 epochs on pool r2
+gate32-slot8-kd	B3: d = 32 with per-slot gates (projection 8); vector stage cosine 0.9149 (6 epochs), then 3 epochs on pool r2
+phr2-k8-kd-r2-len-kd	B4: length multipliers (edges 8,16,32,64), 1 epoch on pool r2, the table frozen
+gate32-slot8-kd-top96	INVALID (the converter dropped the gates: this is the table of the gated encoder without its gates, cut to top-m): B4: gate32-slot8-kd cut to its 96 heaviest dimensions, no training
+gate32-slot8-vec	B3: d = 32 with per-slot gates (projection 8) after the vector stage alone, no ranking training
+gate32-slot8-lq-vec	P3: slot gates + 2 epochs of the vector stage on kd_v1 queries with 120 000 long passages as queries, no ranking training
+gate32-slot8-kd-m96	P4: gate32-slot8-kd cut to its 96 heaviest dimensions (gates kept: 16474559 parameters beyond the table), no training
