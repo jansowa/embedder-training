@@ -2,3 +2,6 @@ ref	frozen full model A (82 M)	soup-v20-dqf-bias015	soup-v20-dqf	dose3 + faq20 +
 b1	R-c' after the dose3 round (negatives of the 82 M miner)	arm-b1-rc-d3-bias010	arm-b1-rc-d3	arm-b1-rc-s1p4 + the dose3 rows
 p2	fact20 arm from the start of R-c'	arm-b1-rc-fact20-bias011	arm-b1-rc-fact20	arm-b1-rc-s1p4 + the dose3 + fact20 rows
 m2	the dose3 round of R-c' on negatives mined by R-c' itself	arm-b1-rc-d3m-bias010	arm-b1-rc-d3m	the dose3 round of R-c' on negatives mined by R-c' itself
+m3	soup R-c'-d3 + fact20	soup2-b1-rcd-fact20-bias010	soup2-b1-rcd-fact20	soup R-c'-d3 + fact20
+m3	soup R-c'-d3 + d3m	soup-b1-rcd-d3m-bias010	soup-b1-rcd-d3m	soup R-c'-d3 + d3m
+m3	soup R-c'-d3 + d3m + fact20	soup-b1-rcd-d3m-fact20-bias010	soup-b1-rcd-d3m-fact20	soup R-c'-d3 + d3m + fact20

@@ -7,9 +7,12 @@ Hypothesis: in the 82 M family negatives mined once by the model itself gave +0.
 | candidate | measured form | tiny10 | heldout8 | trec-covid | mean of 19 tasks | vs the frozen model | mean of 11 tasks (tiny10 + trec-covid) | vs the frozen model | dims/doc | dims/query | postings/query | within the limits |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | frozen full model A (82 M) | `soup-v20-dqf-bias015` | 65.06 | 43.64 | 72.48 | 56.435 | reference | 65.738 | reference | 371.4 | 123.0 | 13945 | yes |
+| **soup R-c'-d3 + d3m + fact20** | `soup-b1-rcd-d3m-fact20-bias010` | 65.65 | 44.03 | 69.31 | 56.738 | +0.303 | 65.982 | +0.243 | 391.9 | 133.6 | 16199 | yes |
 | **the dose3 round of R-c' on negatives mined by R-c' itself** | `arm-b1-rc-d3m-bias010` | 65.69 | 43.92 | 69.11 | 56.703 | +0.268 | 65.997 | +0.258 | 385.0 | 130.3 | 15697 | yes |
 | **R-c' after the dose3 round (negatives of the 82 M miner)** | `arm-b1-rc-d3-bias010` | 65.59 | 44.01 | 68.42 | 56.652 | +0.217 | 65.843 | +0.104 | 389.3 | 132.7 | 16355 | yes |
 | fact20 arm from the start of R-c' | `arm-b1-rc-fact20-bias011` | 65.54 | 43.89 | 68.24 | 56.569 | +0.134 | 65.787 | +0.049 | 379.1 | 133.2 | 16007 | yes |
+| soup R-c'-d3 + d3m | `soup-b1-rcd-d3m-bias010` | 65.65 | - | 68.92 | - | - | 65.944 | +0.206 | 389.3 | 131.9 | 15939 | yes |
+| soup R-c'-d3 + fact20 | `soup2-b1-rcd-fact20-bias010` | 65.58 | - | 68.75 | - | - | 65.865 | +0.126 | 393.0 | 135.0 | 16533 | yes |
 
 Bold = within the limits and at least 0.2 above the frozen model on the 19 tasks. A dash in the 19-task column = no heldout8 (read on tiny10 and trec-covid only). 23 tasks: frozen model 58.799, R-c' 59.009.
 
@@ -27,7 +30,7 @@ Bold = within the limits and at least 0.2 above the frozen model on the 19 tasks
 
 ## m3: soups
 
-Uniform averages of the raw weights, merged from the copies with both bias keys (`-bias000`); mean head bias of the soups:  (members about -1.27). Each soup was read on tiny10 and trec-covid in its first form within the limits; heldout8 went to the best of them on those 11 tasks: `none`  /  / trec-covid , mean of the 19 tasks  (R-c' 56.652, frozen model 56.435).
+Uniform averages of the raw weights, merged from the copies with both bias keys (`-bias000`); mean head bias of the soups: soup2-b1-rcd-fact20 -1.2750, soup-b1-rcd-d3m -1.2751, soup-b1-rcd-d3m-fact20 -1.2750 (members about -1.27). Each soup was read on tiny10 and trec-covid in its first form within the limits; heldout8 went to the best of them on those 11 tasks: `soup-b1-rcd-d3m-fact20-bias010` 65.65 / 44.03 / trec-covid 69.31, mean of the 19 tasks 56.738 (R-c' 56.652, frozen model 56.435).
 
 ## m4: the 23 tasks and the GPU speed
 
@@ -66,4 +69,20 @@ regime:quantized:arm-b1-rc-d3m-bias010:heldout2_quora	ok	80.44 1	880s
 regime:quantized:arm-b1-rc-d3m-bias010:heldout2_poquad	ok	19.31 1	1393s
 gpu-bench:soup-v20-dqf-bias015	ok	-	79s
 gpu-bench:arm-b1-rc-d3m-bias010	ok	-	100s
+sparsity:soup2-b1-rcd-fact20	ok	521.8	27s
+sparsity:soup2-b1-rcd-fact20-bias010	ok	393.0	26s
+sparsity:soup2-b1-rcd-fact20-bias005	ok	453.3	27s
+regime:quantized:soup2-b1-rcd-fact20-bias010:tiny10	ok	65.58 10	713s
+regime:quantized:soup2-b1-rcd-fact20-bias010:heldout2_treccovid	ok	68.75 1	1638s
+sparsity:soup-b1-rcd-d3m	ok	514.2	27s
+sparsity:soup-b1-rcd-d3m-bias010	ok	389.3	26s
+sparsity:soup-b1-rcd-d3m-bias005	ok	447.9	27s
+regime:quantized:soup-b1-rcd-d3m-bias010:tiny10	ok	65.65 10	709s
+regime:quantized:soup-b1-rcd-d3m-bias010:heldout2_treccovid	ok	68.92 1	1640s
+sparsity:soup-b1-rcd-d3m-fact20	ok	519.0	27s
+sparsity:soup-b1-rcd-d3m-fact20-bias010	ok	391.9	26s
+sparsity:soup-b1-rcd-d3m-fact20-bias005	ok	451.6	27s
+regime:quantized:soup-b1-rcd-d3m-fact20-bias010:tiny10	ok	65.65 10	710s
+regime:quantized:soup-b1-rcd-d3m-fact20-bias010:heldout2_treccovid	ok	69.31 1	1641s
+regime:quantized:soup-b1-rcd-d3m-fact20-bias010:heldout8	ok	44.03 8	2600s
 ```
