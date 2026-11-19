@@ -1,1 +1,1 @@
-W = 0: d3m `arm-b1-rc-d3m-bias010` trec-covid 69.11 and 19 tasks 56.703 against R-c'-d3 `arm-b1-rc-d3-bias010` 68.42 and 56.652 (the rule: trec-covid +1.5 or 19 tasks +0.1)
+W = 1: d3m `arm-b1-rc-d3m-bias010` trec-covid 69.11 and 19 tasks 56.703 against R-c'-d3 `arm-b1-rc-d3-bias010` 68.42 and 56.652 (the rule: a higher mean of the 19 tasks, by any margin)

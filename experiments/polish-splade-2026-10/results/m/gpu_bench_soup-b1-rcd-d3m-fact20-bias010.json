@@ -1,0 +1,106 @@
+{
+  "created": "2026-11-19T05:53:30",
+  "model": "models/soup-b1-rcd-d3m-fact20-bias010",
+  "reference": "fp16:eager",
+  "texts": {
+    "source": "datasets/kd/kd_v1.jsonl",
+    "seed": 7,
+    "query": 1024,
+    "passage": 4096,
+    "check": {
+      "query": 512,
+      "passage": 1024
+    }
+  },
+  "batches": {
+    "query": 64,
+    "passage": [
+      16,
+      32
+    ]
+  },
+  "save_to_cpu": true,
+  "environment": {
+    "gpu_compute_processes_start": 0,
+    "mem_available_gb_start": 8.816070556640625,
+    "gpu": "NVIDIA GeForce RTX 3060 Ti",
+    "capability": "8.6",
+    "torch": "2.7.1+cu128",
+    "torchao": "0.15.0"
+  },
+  "results": [
+    {
+      "label": "fp16:eager",
+      "load_seconds": 4.01,
+      "gpu": "NVIDIA GeForce RTX 3060 Ti",
+      "capability": "8.6",
+      "torch": "2.7.1+cu128",
+      "torchao": "0.15.0",
+      "head_bias_mean": -1.38010573387146,
+      "linear_quantized": 0,
+      "linear_kept": 0,
+      "variant": "fp16:eager",
+      "dtype": "fp16",
+      "max_seq_length": 512,
+      "warmup_seconds": 21.79,
+      "mean_tokens": {
+        "query": 16.068359375,
+        "passage": 107.7333984375
+      },
+      "compile_after_warmup": {
+        "unique_graphs": 0,
+        "calls_captured": 0,
+        "graph_breaks": 0
+      },
+      "timings": {
+        "query_ms_p50": 6.27825252013281,
+        "query_ms_p90": 6.748188030906022,
+        "query_ms_p99": 8.347417774493803,
+        "queries_per_s": 2096.415886471199,
+        "passage": {
+          "16": {
+            "passages_per_s": 429.7854848157186,
+            "tokens_per_s": 46302.25087830592,
+            "seconds_median": 9.530335818009917,
+            "seconds_all": [
+              9.530335818009917,
+              9.521449367050081,
+              9.561785653990228
+            ]
+          },
+          "32": {
+            "passages_per_s": 429.7256857011547,
+            "tokens_per_s": 46295.808516470395,
+            "seconds_median": 9.531662026012782,
+            "seconds_all": [
+              9.531662026012782,
+              9.565156102005858,
+              9.530140371993184
+            ]
+          }
+        }
+      },
+      "cuda_peak_mb": 3397.12548828125,
+      "compile_after_timing": {
+        "unique_graphs": 0,
+        "calls_captured": 0,
+        "graph_breaks": 0
+      },
+      "dims": {
+        "query": 92.453125,
+        "passage": 339.09765625
+      },
+      "postings": {
+        "per_query": {
+          "mean": 9389.546875,
+          "p10": 5463.5,
+          "p50": 8715.0,
+          "p90": 13898.6
+        },
+        "per_query_per_1k_passages": 9169.479370117188,
+        "n_passages": 1024
+      },
+      "reference": true
+    }
+  ]
+}

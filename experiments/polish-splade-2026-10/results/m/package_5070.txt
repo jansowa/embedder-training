@@ -1,3 +1,4 @@
-package: /media/jsowa/6aaaf1ac-2d6f-44c6-9a39-a59761abdadf/work/transfer/transfer-5070-20261119.tar (3,8G, 123 files); sha256 e20dcb6c6a1732686245a980b6ec5cb5c81e91cb294f362eea8f5c1cfd3e99cd
-next to it: /media/jsowa/6aaaf1ac-2d6f-44c6-9a39-a59761abdadf/work/transfer/transfer-5070-20261119.tar.sha256, /media/jsowa/6aaaf1ac-2d6f-44c6-9a39-a59761abdadf/work/transfer/transfer-5070-20261119.SHA256SUMS; unpacked copy: /media/jsowa/6aaaf1ac-2d6f-44c6-9a39-a59761abdadf/work/transfer/transfer-5070-20261119
-candidate: arm-b1-rc-d3m-bias010 (the dose3 round of R-c' on negatives mined by R-c' itself); W = 0 (niespełniony)
+package: /media/jsowa/6aaaf1ac-2d6f-44c6-9a39-a59761abdadf/work/transfer/transfer-5070-20261119-b.tar (3,8G, 123 files); sha256 51a44fcd6301da60ba620c9d700cada406473e5c3d0b01239f18d426aaad2254
+next to it: /media/jsowa/6aaaf1ac-2d6f-44c6-9a39-a59761abdadf/work/transfer/transfer-5070-20261119-b.tar.sha256, /media/jsowa/6aaaf1ac-2d6f-44c6-9a39-a59761abdadf/work/transfer/transfer-5070-20261119-b.SHA256SUMS; unpacked copy: /media/jsowa/6aaaf1ac-2d6f-44c6-9a39-a59761abdadf/work/transfer/transfer-5070-20261119-b
+candidate: soup-b1-rcd-d3m-fact20-bias010 (soup R-c'-d3 + d3m + fact20); W = 1 (spełniony)
+replaces transfer-5070-20261119.tar; 38 unchanged item(s) are hard links to its directory

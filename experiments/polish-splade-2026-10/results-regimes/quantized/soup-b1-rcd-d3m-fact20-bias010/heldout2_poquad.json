@@ -1,0 +1,14 @@
+{
+  "regime": "quantized",
+  "label": "soup-b1-rcd-d3m-fact20-bias010",
+  "model": "/home/jsowa/work/FlagEmbedding/models/soup-b1-rcd-d3m-fact20-bias010",
+  "taskset": "heldout2_poquad",
+  "max_seq_length": null,
+  "query_model": null,
+  "min_weight": 0.0,
+  "tasks": {
+    "maupqa-poquad": 19.522598921103793
+  },
+  "n_tasks": 1,
+  "mean_ndcg@10": 19.522598921103793
+}
