@@ -1,6 +1,6 @@
 # Długi etap 124M — MS MARCO
 
-Aktualizacja: 2026-11-19T16:07:01+01:00
+Aktualizacja: 2026-11-19T21:48:26+01:00
 
 {
   "W": "met",
@@ -15,7 +15,7 @@ Aktualizacja: 2026-11-19T16:07:01+01:00
     "new_negatives_fraction": null,
     "cycle1_3060_comparison": "omitted with user approval; original negative lists absent"
   },
-  "gradient_checkpointing": false,
+  "gradient_checkpointing": true,
   "profile": {
     "start": "/mnt/d/work/splade-124m/pkg-5070-124m-20261119/models/arm-b1-rc-s1p4",
     "start_sha256": "7b9c96fce598e35aa28490d6245ede648a1afa1a1487033941c5d4cd30110f40",
