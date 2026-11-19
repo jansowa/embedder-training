@@ -8,6 +8,7 @@ Hypothesis: in the 82 M family negatives mined once by the model itself gave +0.
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | frozen full model A (82 M) | `soup-v20-dqf-bias015` | 65.06 | 43.64 | 72.48 | 56.435 | reference | 65.738 | reference | 371.4 | 123.0 | 13945 | yes |
 | **soup R-c'-d3 + d3m + fact20** | `soup-b1-rcd-d3m-fact20-bias010` | 65.65 | 44.03 | 69.31 | 56.738 | +0.303 | 65.982 | +0.243 | 391.9 | 133.6 | 16199 | yes |
+| **round 2: (soup R-c'-d3 + d3m + fact20) + one epoch on dose3, lr 1e-5** | `arm-b1-rc-r2-bias010` | 65.69 | 44.01 | 68.44 | 56.703 | +0.268 | 65.937 | +0.198 | 377.2 | 131.8 | 15539 | yes |
 | **the dose3 round of R-c' on negatives mined by R-c' itself** | `arm-b1-rc-d3m-bias010` | 65.69 | 43.92 | 69.11 | 56.703 | +0.268 | 65.997 | +0.258 | 385.0 | 130.3 | 15697 | yes |
 | **R-c' after the dose3 round (negatives of the 82 M miner)** | `arm-b1-rc-d3-bias010` | 65.59 | 44.01 | 68.42 | 56.652 | +0.217 | 65.843 | +0.104 | 389.3 | 132.7 | 16355 | yes |
 | fact20 arm from the start of R-c' | `arm-b1-rc-fact20-bias011` | 65.54 | 43.89 | 68.24 | 56.569 | +0.134 | 65.787 | +0.049 | 379.1 | 133.2 | 16007 | yes |
@@ -51,6 +52,19 @@ GPU encoding speed (RTX 3060 Ti, `release.gpu_bench`, fp16 eager; one run after 
 | fp16:eager | 22 | 0 (+0) | 6.3 | 2096 | 430 | 430 | 1.00x | 3397 | ref | ref | ref | 92.5 | 339.1 | 9390 | ref | ref |
 No package of the 124 M model was made.
 
+## m5: round 2
+
+W = 1: d3m `arm-b1-rc-d3m-bias010` trec-covid 69.11 and 19 tasks 56.703 against R-c'-d3 `arm-b1-rc-d3-bias010` 68.42 and 56.652 (the rule: a higher mean of the 19 tasks, by any margin).
+
+`arm-b1-rc-r2`: from `models/soup-b1-rcd-d3m-fact20-bias000` (soup R-c'-d3 + d3m + fact20; measured form `soup-b1-rcd-d3m-fact20-bias010`, 19 tasks 56.738) one epoch with lr 1e-5 on the dose3 rows with negatives mined by soup-b1-rcd-d3m-fact20-bias000 (W is true), the rest of the recipe of R-c'-d3; training time 14683 s. Measured form `arm-b1-rc-r2-bias010`: 65.69 / 44.01 / trec-covid 68.44, mean of the 19 tasks 56.703 (-0.035 over its start) at 377.2 dims/doc, 131.8 dims/query, 15539 postings/query. Verdict: closed: the round is not above its start on the 19 tasks.
+
+Check of the rows mined for this round (`results/m/control_r2.json`):
+
+- rows 60385 (queries and positives identical to the old rows); negatives new against the old rows: 54.9 % (rows with all 10 new 0.0 %, with none new 0.0 %) (against the dose3 rows)
+- rows with a negative above a positive: new 11.4 % (6903), old 11.3 % (6826); teacher P(pos) at T=2 median: new 0.850, old 0.855; share above 0.95: new 0.293, old 0.298; median margin new 5.25, old 5.28 (against the dose3 rows)
+- the miner ranks a positive first in 87.8 % of the rows, the teacher in 89.2 %; positive scores old vs new: median |diff| 0.0030, max 0.2870; median negative length new 754, old 756 chars (against the dose3 rows)
+- rows 60385 (queries and positives identical to the old rows); negatives new against the old rows: 37.8 % (rows with all 10 new 0.0 %, with none new 1.0 %) (against the rows of the first own mining)
+
 ## Queue state (m)
 
 ```
@@ -90,4 +104,12 @@ regime:quantized:soup-b1-rcd-d3m-fact20-bias010:heldout2_gpt35wiki	ok	93.23 1	68
 regime:quantized:soup-b1-rcd-d3m-fact20-bias010:heldout2_quora	ok	80.58 1	888s
 regime:quantized:soup-b1-rcd-d3m-fact20-bias010:heldout2_poquad	ok	19.52 1	1395s
 gpu-bench:soup-b1-rcd-d3m-fact20-bias010	ok	-	101s
+chain:m_mine_r2	ok	-	368s
+train:arm-b1-rc-r2	ok	-	14683s
+sparsity:arm-b1-rc-r2	ok	497.5	28s
+sparsity:arm-b1-rc-r2-bias010	ok	377.2	26s
+sparsity:arm-b1-rc-r2-bias005	ok	433.4	26s
+regime:quantized:arm-b1-rc-r2-bias010:tiny10	ok	65.69 10	706s
+regime:quantized:arm-b1-rc-r2-bias010:heldout2_treccovid	ok	68.44 1	1617s
+regime:quantized:arm-b1-rc-r2-bias010:heldout8	ok	44.01 8	2586s
 ```
