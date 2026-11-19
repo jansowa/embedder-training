@@ -1,0 +1,12 @@
+{
+  "kd": "datasets/kd/kd_v1.jsonl",
+  "bank": "/media/jsowa/6aaaf1ac-2d6f-44c6-9a39-a59761abdadf/work/kitchen-data/query-bank-v1/samples/kd-queries-v1.jsonl",
+  "out": "cache/static_bank/a2-queries-v1.jsonl",
+  "kd_lines": 2264676,
+  "kd_passages": 1905058,
+  "kd_queries": 359618,
+  "bank_queries": 1074091,
+  "bank_queries_in_kd": 222481,
+  "queries_written": 851610,
+  "texts": 3116286
+}
