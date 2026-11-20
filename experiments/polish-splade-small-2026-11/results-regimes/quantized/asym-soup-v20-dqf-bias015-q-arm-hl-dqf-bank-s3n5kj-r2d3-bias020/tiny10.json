@@ -1,0 +1,23 @@
+{
+  "regime": "quantized",
+  "label": "asym-soup-v20-dqf-bias015-q-arm-hl-dqf-bank-s3n5kj-r2d3-bias020",
+  "model": "/home/jsowa/work/FlagEmbedding/models/soup-v20-dqf-bias015",
+  "taskset": "tiny10",
+  "max_seq_length": null,
+  "query_model": "models/arm-hl-dqf-bank-s3n5kj-r2d3-bias020",
+  "min_weight": 0.0,
+  "tasks": {
+    "maupqa-gpt3-cc": 18.809499335665954,
+    "maupqa-mkqa": 65.67124729410506,
+    "maupqa-poleval2021-pairs": 83.55888738846619,
+    "maupqa-templates": 76.54812678079426,
+    "poleval-2022-test-A-allegro-faq": 78.61010949750556,
+    "poleval-2022-test-B-allegro-faq": 75.55292201602533,
+    "arguana-pl": 50.088762614441166,
+    "nfcorpus-pl": 32.90377210546699,
+    "scifact-pl": 68.88431553471057,
+    "gpt-exams": 99.10878262570411
+  },
+  "n_tasks": 10,
+  "mean_ndcg@10": 64.97364251928852
+}
