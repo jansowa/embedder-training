@@ -10,6 +10,7 @@ Hypothesis: in the 82 M family negatives mined once by the model itself gave +0.
 | **soup R-c'-d3 + d3m + fact20** | `soup-b1-rcd-d3m-fact20-bias010` | 65.65 | 44.03 | 69.31 | 56.738 | +0.303 | 65.982 | +0.243 | 391.9 | 133.6 | 16199 | yes |
 | **round 2: (soup R-c'-d3 + d3m + fact20) + one epoch on dose3, lr 1e-5** | `arm-b1-rc-r2-bias010` | 65.69 | 44.01 | 68.44 | 56.703 | +0.268 | 65.937 | +0.198 | 377.2 | 131.8 | 15539 | yes |
 | **the dose3 round of R-c' on negatives mined by R-c' itself** | `arm-b1-rc-d3m-bias010` | 65.69 | 43.92 | 69.11 | 56.703 | +0.268 | 65.997 | +0.258 | 385.0 | 130.3 | 15697 | yes |
+| **faq20 arm from the start of R-c' (own negatives)** | `arm-b1-rc-faq20-bias011` | 65.68 | 44.09 | 67.70 | 56.696 | +0.261 | 65.867 | +0.128 | 382.6 | 135.7 | 16255 | yes |
 | **R-c' after the dose3 round (negatives of the 82 M miner)** | `arm-b1-rc-d3-bias010` | 65.59 | 44.01 | 68.42 | 56.652 | +0.217 | 65.843 | +0.104 | 389.3 | 132.7 | 16355 | yes |
 | fact20 arm from the start of R-c' | `arm-b1-rc-fact20-bias011` | 65.54 | 43.89 | 68.24 | 56.569 | +0.134 | 65.787 | +0.049 | 379.1 | 133.2 | 16007 | yes |
 | soup R-c'-d3 + d3m | `soup-b1-rcd-d3m-bias010` | 65.65 | - | 68.92 | - | - | 65.944 | +0.206 | 389.3 | 131.9 | 15939 | yes |
@@ -112,4 +113,13 @@ sparsity:arm-b1-rc-r2-bias005	ok	433.4	26s
 regime:quantized:arm-b1-rc-r2-bias010:tiny10	ok	65.69 10	706s
 regime:quantized:arm-b1-rc-r2-bias010:heldout2_treccovid	ok	68.44 1	1617s
 regime:quantized:arm-b1-rc-r2-bias010:heldout8	ok	44.01 8	2586s
+chain:m_mine_faq	ok	-	489s
+train:arm-b1-rc-faq20	ok	-	37714s
+sparsity:arm-b1-rc-faq20	ok	522.4	28s
+sparsity:arm-b1-rc-faq20-bias010	ok	393.8	27s
+sparsity:arm-b1-rc-faq20-bias005	ok	454.2	27s
+sparsity:arm-b1-rc-faq20-bias011	ok	382.6	27s
+regime:quantized:arm-b1-rc-faq20-bias011:tiny10	ok	65.68 10	715s
+regime:quantized:arm-b1-rc-faq20-bias011:heldout2_treccovid	ok	67.7 1	1651s
+regime:quantized:arm-b1-rc-faq20-bias011:heldout8	ok	44.09 8	2586s
 ```

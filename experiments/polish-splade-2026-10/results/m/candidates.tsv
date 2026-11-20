@@ -6,3 +6,4 @@ m3	soup R-c'-d3 + fact20	soup2-b1-rcd-fact20-bias010	soup2-b1-rcd-fact20	soup R-
 m3	soup R-c'-d3 + d3m	soup-b1-rcd-d3m-bias010	soup-b1-rcd-d3m	soup R-c'-d3 + d3m
 m3	soup R-c'-d3 + d3m + fact20	soup-b1-rcd-d3m-fact20-bias010	soup-b1-rcd-d3m-fact20	soup R-c'-d3 + d3m + fact20
 m5	round 2: (soup R-c'-d3 + d3m + fact20) + one epoch on dose3, lr 1e-5	arm-b1-rc-r2-bias010	arm-b1-rc-r2	round 2: (soup R-c'-d3 + d3m + fact20) + one epoch on dose3, lr 1e-5
+m6	faq20 arm from the start of R-c' (own negatives)	arm-b1-rc-faq20-bias011	arm-b1-rc-faq20	faq20 arm from the start of R-c' (own negatives)

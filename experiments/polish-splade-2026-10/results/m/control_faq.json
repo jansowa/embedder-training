@@ -1,0 +1,57 @@
+{
+  "rows": 20000,
+  "old_rows": "datasets/arms/webfaq-v1-faq20-old.jsonl",
+  "new_rows": "datasets/arms/webfaq-v1-faq20-mrcd.jsonl",
+  "miner": "models/arm-b1-rc-d3-bias000",
+  "teacher": "ensemble: mean(models/soup-v9b, OPI-PIB/PolDense-400M cosine x 84.19)",
+  "dense_scale": 84.19441654567078,
+  "negatives_new_share": 0.532395,
+  "rows_with_all_negatives_new": 0.0004,
+  "rows_with_no_new_negative": 0.00025,
+  "rows_with_negative_above_positive": {
+    "old": 1341,
+    "new": 1344
+  },
+  "share_with_negative_above_positive": {
+    "old": 0.06705,
+    "new": 0.0672
+  },
+  "teacher_positive_mass_median": {
+    "old": 0.9812059396820514,
+    "new": 0.9811666926996185
+  },
+  "teacher_positive_mass_above_095": {
+    "old": 0.6511,
+    "new": 0.64935
+  },
+  "median_margin": {
+    "old": 9.41455085947627,
+    "new": 9.408446716884175
+  },
+  "median_negative_chars": {
+    "old": 233.5,
+    "new": 230.0
+  },
+  "miner_ranks_a_positive_first": 0.8853,
+  "teacher_ranks_a_positive_first": 0.9328,
+  "by_origin": {
+    "hard": 99622,
+    "random": 98079,
+    "outside_window": 2299,
+    "old": 0
+  },
+  "pools": {
+    "webfaq-v1": 58807
+  },
+  "top_k": 60,
+  "hard": 5,
+  "len_window": [
+    0.5,
+    2.0
+  ],
+  "positive_scores_old_vs_new": {
+    "median_abs_diff": 0.0032405853271484375,
+    "p99_abs_diff": 0.1566782454192115,
+    "max_abs_diff": 0.3074760378452126
+  }
+}
