@@ -18,3 +18,17 @@ dqa:v1-q600k-phr2-k8-kd-r2-mw020	309.3
 dq:v1-q600k-phr2-k8-kd-r2-mw020	74.1
 verdict:v1-q600k-phr2-k8-kd-r2-mw020	CANDIDATE
 st:v1-q600k-phr2-k8-kd-r2-mw020	ok
+ctl:wide-q600k-phr2-k8-kd-r2	0.6690
+ctl:wide-q600k-phr2-k8-kd-r2-mw020	0.6665
+pq:wide-q600k-phr2-k8-kd-r2	11514
+pqa:wide-q600k-phr2-k8-kd-r2	38551
+pqr:wide-q600k-phr2-k8-kd-r2	8135
+dqa:wide-q600k-phr2-k8-kd-r2	334.3
+dq:wide-q600k-phr2-k8-kd-r2	84.9
+pq:wide-q600k-phr2-k8-kd-r2-mw020	9903
+pqa:wide-q600k-phr2-k8-kd-r2-mw020	35572
+pqr:wide-q600k-phr2-k8-kd-r2-mw020	6694
+dqa:wide-q600k-phr2-k8-kd-r2-mw020	310.6
+dq:wide-q600k-phr2-k8-kd-r2-mw020	75.9
+verdict:wide-q600k-phr2-k8-kd-r2-mw020	CANDIDATE
+st:wide-q600k-phr2-k8-kd-r2-mw020	ok

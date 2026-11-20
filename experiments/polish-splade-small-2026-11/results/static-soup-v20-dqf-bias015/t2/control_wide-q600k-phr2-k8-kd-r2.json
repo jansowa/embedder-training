@@ -1,0 +1,61 @@
+{
+  "pool": "cache/static_pools/kd-soup-v20-dqf-bias015-r2",
+  "model": "models/static-soup-v20-dqf-bias015-bank/wide-q600k-phr2-k8-kd-r2",
+  "rows": 2000,
+  "seed": 42,
+  "agreement_with": "rows",
+  "student": {
+    "rows": 2000,
+    "kendall_tau": 0.434,
+    "top1_agreement": 0.669,
+    "positive_first": 0.669,
+    "mrr": 0.7767,
+    "dims_per_query": 57.57,
+    "postings_fraction": 6.6734
+  },
+  "teacher": {
+    "rows": 2000,
+    "kendall_tau": 1.0,
+    "top1_agreement": 1.0,
+    "positive_first": 1.0,
+    "mrr": 1.0,
+    "dims_per_query": 83.36,
+    "postings_fraction": 8.3901
+  },
+  "weights": {
+    "rows": 2000,
+    "kendall_tau": 0.6216,
+    "top1_agreement": 0.7635,
+    "positive_first": 0.7635,
+    "mrr": 0.8497,
+    "dims_per_query": 37.19,
+    "postings_fraction": 4.142
+  },
+  "support": {
+    "rows": 2000,
+    "kendall_tau": 0.4771,
+    "top1_agreement": 0.6825,
+    "positive_first": 0.6825,
+    "mrr": 0.7895,
+    "dims_per_query": 37.19,
+    "postings_fraction": 4.142
+  },
+  "own": {
+    "rows": 2000,
+    "kendall_tau": 0.2576,
+    "top1_agreement": 0.395,
+    "positive_first": 0.395,
+    "mrr": 0.5329,
+    "dims_per_query": 7.86,
+    "postings_fraction": 0.5032
+  },
+  "student-own": {
+    "rows": 2000,
+    "kendall_tau": 0.2283,
+    "top1_agreement": 0.388,
+    "positive_first": 0.388,
+    "mrr": 0.5249,
+    "dims_per_query": 10.2,
+    "postings_fraction": 0.8329
+  }
+}

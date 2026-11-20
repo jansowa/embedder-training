@@ -6,10 +6,17 @@ The released table `phr2-k8-kd-r2-mw020` was credited and trained on the 359 618
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | released | `phr2-k8-kd-r2-mw020` | 359 618 (kd_v1) | 120 000 | 60.67 | reference | 39.20 | reference | 75.9 | 9651 | 0.6790 (unpruned 0.6850) | 0.6850 (unpruned) | 16M | released |
 | T-v1 | `v1-q600k-phr2-k8-kd-r2-mw020` | 1072874 | 600000 | 62.94 | 2.27 | 41.58 | 2.38 | 74.1 | 9337 | 0.6650 (unpruned 0.6655) | 0.6205 (unpruned) | 25M | CANDIDATE |
+| T-wide | `wide-q600k-phr2-k8-kd-r2-mw020` | 1847256 | 600000 | 62.91 | 2.24 | 41.69 | 2.49 | 75.9 | 9903 | 0.6665 (unpruned 0.6690) | 0.6150 (unpruned) | 25M | CANDIDATE |
 
 ## T-v1
 
 Queries: passages=1905058 queries_written=1072874 (bank 1074091 unique of 1074091 lines, no union); kd queries 359618, in the bank 222481 (61.9 %); control queries left out 1217 of 2000; median query 50.0 chars, 2.4 % of 150 chars or more
 
 `v1-q600k-phr2-k8-kd-r2-mw020`: tiny10 62.94 (2.27 against `phr2-k8-kd-r2-mw020`), heldout8 41.58 (2.38), 74.1 dims/query and 9337 postings/query on the cost sample (released 75.9 / 9651), control top-1 0.6650 (released 0.6790); before the pruning: control top-1 0.6655, 84.0 dims/query, 11680 postings/query, own validation top-1 0.6205. Pools of 600000 queries (`cache/static_pools/bank-v1-q600k`, `cache/static_pools/bank-v1-q600k-r2`). Verdict: CANDIDATE; Sentence Transformers module `models/st/soup-v20-dqf-bias015-static-bank-v1-q600k`, agreement check ok; no package was made.
+
+## T-wide
+
+Queries: passages=1905058 queries_written=1847256 (bank 1849044 unique of 1849044 lines, no union); kd queries 359618, in the bank 322485 (89.7 %); control queries left out 1788 of 2000; median query 49.0 chars, 1.4 % of 150 chars or more
+
+`wide-q600k-phr2-k8-kd-r2-mw020`: tiny10 62.91 (2.24 against `phr2-k8-kd-r2-mw020`), heldout8 41.69 (2.49), 75.9 dims/query and 9903 postings/query on the cost sample (released 75.9 / 9651), control top-1 0.6665 (released 0.6790); before the pruning: control top-1 0.6690, 84.9 dims/query, 11514 postings/query, own validation top-1 0.6150. Pools of 600000 queries (`cache/static_pools/bank-wide-q600k`, `cache/static_pools/bank-wide-q600k-r2`). Verdict: CANDIDATE; Sentence Transformers module `models/st/soup-v20-dqf-bias015-static-bank-wide-q600k`, agreement check ok; no package was made.
 
