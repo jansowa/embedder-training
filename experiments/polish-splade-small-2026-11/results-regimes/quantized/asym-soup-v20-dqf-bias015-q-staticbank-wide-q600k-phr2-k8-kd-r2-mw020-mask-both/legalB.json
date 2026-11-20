@@ -1,0 +1,14 @@
+{
+  "regime": "quantized",
+  "label": "asym-soup-v20-dqf-bias015-q-staticbank-wide-q600k-phr2-k8-kd-r2-mw020-mask-both",
+  "model": "/home/jsowa/work/FlagEmbedding/models/soup-v20-dqf-bias015",
+  "taskset": "legalB",
+  "max_seq_length": null,
+  "query_model": "models/static-soup-v20-dqf-bias015-bank/wide-q600k-phr2-k8-kd-r2-mw020-mask-both",
+  "min_weight": 0.0,
+  "tasks": {
+    "poleval-2022-test-B-legal-questions": 81.28033895650472
+  },
+  "n_tasks": 1,
+  "mean_ndcg@10": 81.28033895650472
+}

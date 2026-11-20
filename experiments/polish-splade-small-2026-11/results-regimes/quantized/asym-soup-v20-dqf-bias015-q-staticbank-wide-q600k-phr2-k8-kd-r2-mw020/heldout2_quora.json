@@ -1,0 +1,14 @@
+{
+  "regime": "quantized",
+  "label": "asym-soup-v20-dqf-bias015-q-staticbank-wide-q600k-phr2-k8-kd-r2-mw020",
+  "model": "/home/jsowa/work/FlagEmbedding/models/soup-v20-dqf-bias015",
+  "taskset": "heldout2_quora",
+  "max_seq_length": null,
+  "query_model": "models/static-soup-v20-dqf-bias015-bank/wide-q600k-phr2-k8-kd-r2-mw020",
+  "min_weight": 0.0,
+  "tasks": {
+    "quora-pl": 76.8070278992779
+  },
+  "n_tasks": 1,
+  "mean_ndcg@10": 76.8070278992779
+}
