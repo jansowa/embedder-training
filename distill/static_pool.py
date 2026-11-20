@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -97,8 +98,30 @@ def to_csr(rows: list[tuple[np.ndarray, np.ndarray]], dim: int, scale: float) ->
     return SparseMatrix(torch.from_numpy(indptr), torch.from_numpy(indices.astype(np.int32)), torch.from_numpy(values.astype(np.int16)), dim, scale)
 
 
+def host_rss_mb() -> float:
+    """Resident memory of this process in MB (0 where /proc is missing)."""
+    try:
+        with open("/proc/self/statm", encoding="ascii") as handle:
+            return int(handle.read().split()[1]) * os.sysconf("SC_PAGE_SIZE") / 2**20
+    except (OSError, ValueError, IndexError):
+        return 0.0
+
+
+def trim_heap() -> None:
+    """Return freed heap pages to the OS. The per-batch ``[B, vocab]`` buffers of ``quantize_rows`` are freed between
+    the small row arrays that stay, glibc keeps those holes, and the resident memory of an encoding of 250 000 passages
+    grows to about 10 GB although the finished matrix has 0.5 GB."""
+    import ctypes
+
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass
+
+
 @torch.no_grad()
-def encode_texts(model, tokenizer, texts: list[str], max_length: int, batch_size: int, device: str, quantization_factor: int, min_weight: float, log_every: int = 0) -> SparseMatrix:
+def encode_texts(model, tokenizer, texts: list[str], max_length: int, batch_size: int, device: str, quantization_factor: int, min_weight: float, log_every: int = 0,
+                 trim_every: int = 200) -> SparseMatrix:
     from distill.splade import encode_pooled
 
     dim = int(model.get_output_embeddings().weight.shape[0])
@@ -111,9 +134,11 @@ def encode_texts(model, tokenizer, texts: list[str], max_length: int, batch_size
         vec = encode_pooled(model, enc["input_ids"].to(device), enc["attention_mask"].to(device))
         for i, row in zip(idx, quantize_rows(vec, quantization_factor, min_weight)):
             rows[i] = row
+        if trim_every and n_batch % trim_every == trim_every - 1:
+            trim_heap()
         if log_every and n_batch % log_every == 0:
             done = start + len(idx)
-            print(f"[pool] {done}/{len(texts)} texts, {done / max(time.time() - started, 1e-6):.1f}/s", flush=True)
+            print(f"[pool] {done}/{len(texts)} texts, {done / max(time.time() - started, 1e-6):.1f}/s, host memory {host_rss_mb():.0f} MB", flush=True)
     return to_csr([r for r in rows if r is not None], dim, float(quantization_factor))
 
 

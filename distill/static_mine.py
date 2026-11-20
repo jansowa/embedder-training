@@ -38,7 +38,7 @@ from typing import Any
 
 import torch
 
-from distill.static_pool import DOCS_NAME, POOL_META, QUERIES_NAME, ROWS_NAME, SparseMatrix, encode_texts
+from distill.static_pool import DOCS_NAME, POOL_META, QUERIES_NAME, ROWS_NAME, SparseMatrix, encode_texts, host_rss_mb
 
 QUERY_MARK = '"kind": "query"'
 PASSAGE_MARK = '"kind": "passage"'
@@ -156,7 +156,7 @@ def mine(
             del scores, t_cols, q_all
             if log_every and n_batch % log_every == 0:
                 done = ids[-1] + 1
-                print(f"[mine] {done}/{len(queries)} queries, {done / max(time.time() - started, 1e-6):.1f}/s", flush=True)
+                print(f"[mine] {done}/{len(queries)} queries, {done / max(time.time() - started, 1e-6):.1f}/s, host memory {host_rss_mb():.0f} MB", flush=True)
     return {
         "rows": n_rows,
         "teacher_top": t_top,
@@ -226,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
     t = time.time()
     query_mat = encode_texts(model, tokenizer, queries, args.query_max_length, max(args.batch_size, 64), args.device, args.quantization_factor, args.min_weight, args.log_every)
     encode_queries_s = time.time() - t
+    print(f"[mine] encoded: host memory {host_rss_mb():.0f} MB", flush=True)
     del model, passages
     if str(args.device).startswith("cuda"):
         torch.cuda.empty_cache()

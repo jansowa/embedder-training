@@ -18,6 +18,11 @@
 # 12 GB, on a box with 15 GB. The two pools are sampled separately, so about 80 % of the v1 queries are seen at least
 # once. Every GPU step runs in a systemd scope with a memory cap (it is killed there instead of hanging the box); when
 # a pool of $NQ queries does not fit, the arm is repeated once with half of it.
+# First run (19.11, 03:34-04:47): both arms lost their pool mining to that cap. The encoding of the 250 000 passages
+# alone leaves about 10 GB of resident memory (freed per-batch buffers that glibc keeps between the row arrays; the
+# finished matrix has 0.5 GB), the released recipe ran uncapped. Since then distill.static_pool.encode_texts returns
+# the freed pages while it encodes and prints the host memory, the miner runs with a fixed mmap threshold, and a
+# mining that still dies under the cap is repeated once under $T2_MEM_MINE2 (12 GB).
 # A candidate for the release (the user's rule): better than mw020 on tiny10 AND heldout8, within 16 807
 # postings/query; then the Sentence Transformers module and its agreement check are made (no package).
 # Always exits 0: the stages after it in queue m do not depend on it; a failure is logged as ARM ... FAILED.
@@ -38,15 +43,24 @@ SM="models/static-$FULL-bank"; T2="$RS/t2"; P1="$T2"; ST="$T2/state.tsv"; ARMS="
 mkdir -p "$SM" "$T2" cache/static_bank models/st; touch "$ST" "$ARMS"
 lab() { echo "asym-$FULL-q-staticbank-$1"; }
 CORPUS="cache/static_bank/kdp-$ARM.jsonl"
-CAPW=(); systemd-run --user --scope -q -p MemoryMax=1G true 2>/dev/null && CAPW=(systemd-run --user --scope -q -p "MemoryMax=${T2_MEM:-10G}" -p MemorySwapMax=0)
-run() { ORPHAN_GUARD_EXEMPT=1 "${CAPW[@]}" timeout -k 60 "$@"; }      # run SECONDS COMMAND...: with the memory cap when systemd scopes work here
+CAP_OK=0; systemd-run --user --scope -q -p MemoryMax=1G true 2>/dev/null && CAP_OK=1
+runc() {  # runc CAP SECONDS COMMAND...: in a systemd scope with that memory cap and no swap (when scopes work here)
+    local cap="$1"; shift
+    if [ "$CAP_OK" = 1 ]; then ORPHAN_GUARD_EXEMPT=1 systemd-run --user --scope -q -p "MemoryMax=$cap" -p MemorySwapMax=0 timeout -k 60 "$@"
+    else ORPHAN_GUARD_EXEMPT=1 timeout -k 60 "$@"; fi
+}
+run() { runc "${T2_MEM:-10G}" "$@"; }      # run SECONDS COMMAND...
 pause_point() { local said=0; while [ -e "$LOGS/b1.pause" ]; do [ "$said" = 0 ] && { log "  paused by logs/b1.pause (remove it to continue)"; said=1; }; sleep 60; done; }
 stat_of() { "$PY" -c "import json,sys;print(json.load(open(sys.argv[1])).get(sys.argv[2], ''))" "$CORPUS.stats.json" "$1" 2>/dev/null; }
 
-log "=== t2 $ARM start ($(date '+%d.%m %H:%M')): the released table recipe on $(basename "$QFILE"); reference $REF $REF_T10 / $REF_H8 at $REF_DQ dims and $REF_PQ postings per query; memory cap ${CAPW[*]:-none}; $(free_gb) GB free on / ==="
+log "=== t2 $ARM start ($(date '+%d.%m %H:%M')): the released table recipe on $(basename "$QFILE"); reference $REF $REF_T10 / $REF_H8 at $REF_DQ dims and $REF_PQ postings per query; memory cap $([ "$CAP_OK" = 1 ] && echo "${T2_MEM:-10G} per step (systemd scope, no swap)" || echo none); $(free_gb) GB free on / ==="
 [ -s "$QFILE" ] || { log "  ARM T-$ARM FAILED: $QFILE missing"; exit 0; }
 [ -f "$REL/idf/static_query.json" ] && [ -f "$REL/$REF/static_query.json" ] && [ -f "$RELPOOL/pool.json" ] || { log "  ARM T-$ARM FAILED: the released tables or the pool r2 are missing"; exit 0; }
 need_space || { log "  ARM T-$ARM FAILED: not enough space on /"; exit 0; }
+wait_gpu_free; wait_ram
+CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=2 ORPHAN_GUARD_EXEMPT=1 timeout -k 30 1800 "$PY" -m pytest -q tests/test_distill_static_mine.py tests/test_bank_query_corpus.py -p no:cacheprovider > "$LOGS/t2_tests_$ARM.log" 2>&1; rc=$?
+log "  unit tests (tests/test_distill_static_mine.py, tests/test_bank_query_corpus.py): exit $rc: $(tail -n 1 "$LOGS/t2_tests_$ARM.log" | cut -c1-200)"
+[ $rc = 0 ] || { log "  ARM T-$ARM FAILED: the tests of the miner fail (logs/t2_tests_$ARM.log)"; exit 0; }
 
 # --- 0. the corpus of the arm
 if [ ! -s "$CORPUS" ] || [ ! -s "$CORPUS.stats.json" ]; then
@@ -76,14 +90,20 @@ build() {  # build NAME PHRASES: credited table $ARM-NAME-k32 on every query of 
     [ -f "$SM/$name-k8/static_query.json" ]
 }
 mine() {  # mine POOL_DIR SEED RELEASED_POOL [--student ...]: 250 000 passages (the sample of the released pool with that seed) and $NQ queries of the arm
-    local pool="$1" seed="$2" relpool="$3" s; shift 3
+    local pool="$1" seed="$2" relpool="$3" s cap name mlog; shift 3
     [ -f "$pool/pool.json" ] && return 0
-    need_space || return 1; wait_gpu_free; wait_ram; s=$SECONDS; log "mine $pool ($NQ queries, seed $seed)"
-    run 21600 "$PY" -m distill.static_mine --doc-model "$DOC" --corpus "$CORPUS" --out "$pool" "$@" --seed "$seed" --device cuda --dtype fp16 \
-        --n-docs 250000 --n-queries "$NQ" --teacher-top 32 --student-top 16 --max-candidates 64 --batch-size 16 --search-batch 128 > "$LOGS/t2_mine_$(basename "$pool").log" 2>&1
-    [ -f "$pool/pool.json" ] || { log "mine $(basename "$pool") FAILED after $((SECONDS - s))s (logs/t2_mine_$(basename "$pool").log): $(tail -n 1 "$LOGS/t2_mine_$(basename "$pool").log" | cut -c1-200)"; record "t2:mine:$(basename "$pool")" FAILED "-" "$((SECONDS - s))s"; return 1; }
-    record "t2:mine:$(basename "$pool")" ok "-" "$((SECONDS - s))s"
-    log "mine $(basename "$pool") done in $((SECONDS - s))s: $("$PY" - "$pool" "$relpool" <<'PYEOF' 2>&1 | tail -n 1
+    name=$(basename "$pool"); mlog="$LOGS/t2_mine_$name.log"
+    for cap in "${T2_MEM:-10G}" "${T2_MEM_MINE2:-12G}"; do
+        need_space || return 1; wait_gpu_free; wait_ram; s=$SECONDS; log "mine $pool ($NQ queries, seed $seed, memory cap $cap)"
+        runc "$cap" 21600 env MALLOC_MMAP_THRESHOLD_=1048576 "$PY" -m distill.static_mine --doc-model "$DOC" --corpus "$CORPUS" --out "$pool" "$@" --seed "$seed" --device cuda --dtype fp16 \
+            --n-docs 250000 --n-queries "$NQ" --teacher-top 32 --student-top 16 --max-candidates 64 --batch-size 16 --search-batch 128 > "$mlog" 2>&1
+        [ -f "$pool/pool.json" ] && break
+        log "mine $name FAILED after $((SECONDS - s))s under the cap $cap (logs/t2_mine_$name.failed-$cap.log): $(tail -n 1 "$mlog" | cut -c1-200); last host memory printed: $(grep -o 'host memory [0-9]* MB' "$mlog" | tail -n 1)"
+        record "t2:mine:$name" FAILED "$cap" "$((SECONDS - s))s"; cp "$mlog" "$LOGS/t2_mine_$name.failed-$cap.log"
+    done
+    [ -f "$pool/pool.json" ] || return 1
+    record "t2:mine:$name" ok "-" "$((SECONDS - s))s"
+    log "mine $name done in $((SECONDS - s))s, largest host memory printed $(grep -o 'host memory [0-9]* MB' "$mlog" | LC_ALL=C sort -k3 -n | tail -n 1 | cut -d' ' -f3) MB: $("$PY" - "$pool" "$relpool" <<'PYEOF' 2>&1 | tail -n 1
 import json, sys
 from safetensors.torch import load_file
 new, rel = sys.argv[1:3]
@@ -152,7 +172,7 @@ tsummary() {  # tsummary COMMIT_MESSAGE: summary_t2.md and a commit of the resul
         for f in "$T2"/notes_*.md; do [ -s "$f" ] && { cat "$f"; echo; }; done
     } > "$SUM"
     git add "$SUM" 2>/dev/null
-    for f in "$T2" "$EXP_ROOT/queues/queue_t2.sh" scripts/bank_query_corpus.py tests/test_bank_query_corpus.py "$RS"/bank-"$ARM"-*.json "$REGIMES_ROOT/quantized"/asym-"$FULL"-q-staticbank-"$ARM"-*; do
+    for f in "$T2" "$EXP_ROOT/queues/queue_t2.sh" scripts/bank_query_corpus.py tests/test_bank_query_corpus.py distill/static_pool.py distill/static_mine.py tests/test_distill_static_mine.py "$RS"/bank-"$ARM"-*.json "$REGIMES_ROOT/quantized"/asym-"$FULL"-q-staticbank-"$ARM"-*; do
         [ -e "$f" ] && git add "$f" 2>/dev/null      # one path per call: a pattern without a match must not drop the others
     done
     git commit -q -m "$1" 2>/dev/null && log "committed $(git log --oneline -1)"

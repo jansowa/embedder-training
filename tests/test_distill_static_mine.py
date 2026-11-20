@@ -70,3 +70,10 @@ def test_mined_pool_trains_with_a_learned_scale(tmp_path):
     assert summary["steps"] == 4 and summary["scale_init"] > 0 and summary["scale_final"] > 0
     trained = StaticSparseQueryEncoder.load(out / "final")
     assert not torch.equal(trained.values, StaticSparseQueryEncoder.load(idf).values)
+
+
+def test_heap_trim_and_host_memory_readout_work():
+    from distill.static_pool import host_rss_mb, trim_heap
+
+    trim_heap()  # must not raise where glibc is missing either
+    assert host_rss_mb() > 1.0
