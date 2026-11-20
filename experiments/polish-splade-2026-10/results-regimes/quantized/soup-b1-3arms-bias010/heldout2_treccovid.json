@@ -1,0 +1,14 @@
+{
+  "regime": "quantized",
+  "label": "soup-b1-3arms-bias010",
+  "model": "/home/jsowa/work/FlagEmbedding/models/soup-b1-3arms-bias010",
+  "taskset": "heldout2_treccovid",
+  "max_seq_length": null,
+  "query_model": null,
+  "min_weight": 0.0,
+  "tasks": {
+    "trec-covid-pl": 69.42162931450777
+  },
+  "n_tasks": 1,
+  "mean_ndcg@10": 69.42162931450777
+}

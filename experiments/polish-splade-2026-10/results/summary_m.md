@@ -7,6 +7,7 @@ Hypothesis: in the 82 M family negatives mined once by the model itself gave +0.
 | candidate | measured form | tiny10 | heldout8 | trec-covid | mean of 19 tasks | vs the frozen model | mean of 11 tasks (tiny10 + trec-covid) | vs the frozen model | dims/doc | dims/query | postings/query | within the limits |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | frozen full model A (82 M) | `soup-v20-dqf-bias015` | 65.06 | 43.64 | 72.48 | 56.435 | reference | 65.738 | reference | 371.4 | 123.0 | 13945 | yes |
+| **soup of three arms: arm-b1-rc-d3m + fact20 + faq20** | `soup-b1-3arms-bias010` | 65.66 | 44.09 | 69.42 | 56.775 | +0.340 | 66.002 | +0.263 | 394.0 | 135.8 | 16411 | yes |
 | **soup R-c'-d3 + d3m + fact20** | `soup-b1-rcd-d3m-fact20-bias010` | 65.65 | 44.03 | 69.31 | 56.738 | +0.303 | 65.982 | +0.243 | 391.9 | 133.6 | 16199 | yes |
 | **round 2: (soup R-c'-d3 + d3m + fact20) + one epoch on dose3, lr 1e-5** | `arm-b1-rc-r2-bias010` | 65.69 | 44.01 | 68.44 | 56.703 | +0.268 | 65.937 | +0.198 | 377.2 | 131.8 | 15539 | yes |
 | **the dose3 round of R-c' on negatives mined by R-c' itself** | `arm-b1-rc-d3m-bias010` | 65.69 | 43.92 | 69.11 | 56.703 | +0.268 | 65.997 | +0.258 | 385.0 | 130.3 | 15697 | yes |
@@ -66,6 +67,18 @@ Check of the rows mined for this round (`results/m/control_r2.json`):
 - the miner ranks a positive first in 87.8 % of the rows, the teacher in 89.2 %; positive scores old vs new: median |diff| 0.0030, max 0.2870; median negative length new 754, old 756 chars (against the dose3 rows)
 - rows 60385 (queries and positives identical to the old rows); negatives new against the old rows: 37.8 % (rows with all 10 new 0.0 %, with none new 1.0 %) (against the rows of the first own mining)
 
+## m6: the faq20 arm and the soup of three arms
+
+`arm-b1-rc-faq20`: start `models/arm-b1-rc-s1p4` and the recipe of R-c'-d3 on `datasets/arms/n5-plus-kj-mined-dose3-faq20-mrcd.jsonl`: the rows of `datasets/arms/n5-plus-kj-mined-dose3-faq20.jsonl` with negatives mined by `arm-b1-rc-d3-bias000` (W is true); training time 37714 s. Measured form `arm-b1-rc-faq20-bias011`: 65.68 / 44.09 / trec-covid 67.7, mean of the 19 tasks 56.696 at 382.6 dims/doc, 135.7 dims/query, 16255 postings/query.
+
+`soup-b1-3arms` = `arm-b1-rc-d3m` + `arm-b1-rc-fact20` + `arm-b1-rc-faq20` (uniform, merged from the copies with both bias keys; mean head bias -1.2750): `soup-b1-3arms-bias010` 65.66 / 44.09 / trec-covid 69.42, mean of the 19 tasks 56.775 at 394.0 dims/doc, 16411 postings/query (R-c' 56.652, frozen model 56.435). No package of the 124 M model was made.
+
+Check of the FAQ rows mined for this arm (`results/m/control_faq.json`):
+
+- rows 20000 (queries and positives identical to the old rows); negatives new against the old rows: 53.2 % (rows with all 10 new 0.0 %, with none new 0.0 %) (FAQ rows)
+- rows with a negative above a positive: new 6.7 % (1344), old 6.7 % (1341); teacher P(pos) at T=2 median: new 0.981, old 0.981; share above 0.95: new 0.649, old 0.651; median margin new 9.41, old 9.41 (FAQ rows)
+- the miner ranks a positive first in 88.5 % of the rows, the teacher in 93.3 %; positive scores old vs new: median |diff| 0.0032, max 0.3075; median negative length new 230, old 233 chars (FAQ rows)
+
 ## Queue state (m)
 
 ```
@@ -122,4 +135,10 @@ sparsity:arm-b1-rc-faq20-bias011	ok	382.6	27s
 regime:quantized:arm-b1-rc-faq20-bias011:tiny10	ok	65.68 10	715s
 regime:quantized:arm-b1-rc-faq20-bias011:heldout2_treccovid	ok	67.7 1	1651s
 regime:quantized:arm-b1-rc-faq20-bias011:heldout8	ok	44.09 8	2586s
+sparsity:soup-b1-3arms	ok	522.1	27s
+sparsity:soup-b1-3arms-bias010	ok	394.0	27s
+sparsity:soup-b1-3arms-bias005	ok	454.1	27s
+regime:quantized:soup-b1-3arms-bias010:tiny10	ok	65.66 10	716s
+regime:quantized:soup-b1-3arms-bias010:heldout2_treccovid	ok	69.42 1	1653s
+regime:quantized:soup-b1-3arms-bias010:heldout8	ok	44.09 8	2611s
 ```
