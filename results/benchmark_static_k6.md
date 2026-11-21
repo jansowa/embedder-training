@@ -1,6 +1,6 @@
 # Benchmark static K6
 
-Aktualizacja: 2026-11-21T12:00:40+01:00
+Aktualizacja: 2026-11-21T14:46:19+01:00
 
 Dokumenty: soup-v20-dqf-bias015 (82M), zgodność wydania potwierdzona przez użytkownika.
 Tablica: `/mnt/d/work/enkoder-statyczny-v2/transfer-5070-20261121-static-k6/static/wide-q600k-phr2-k8-kd-r2-mw020-mask-both-k6`.
@@ -38,7 +38,7 @@ Tablica: `/mnt/d/work/enkoder-statyczny-v2/transfer-5070-20261121-static-k6/stat
 | hotpotqa-pl | brak | 5070 | 62.34 | 64.79 |
 | msmarco-pl | brak | 5070 | 27.35 | 32.07 |
 | nq-pl | 39.2477 | 5070 | 38.26 | 43.17 |
-| dbpedia-pl | brak | 5070 | 31.91 | 34.62 |
+| dbpedia-pl | 32.2934 | 5070 | 31.91 | 34.62 |
 
 Średnia 32 niedostępna: pominięte lub nieukończone zadania.
 
@@ -58,7 +58,8 @@ Dane wykonania:
   "scores": {
     "maupqa-mqa": 18.76197547735603,
     "poleval-2022-test-B-legal-questions": 81.20515506848673,
-    "nq-pl": 39.24766466877671
+    "nq-pl": 39.24766466877671,
+    "dbpedia-pl": 32.29344541106494
   },
   "skipped": {},
   "errors": {},
