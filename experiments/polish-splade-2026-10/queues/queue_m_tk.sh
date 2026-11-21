@@ -6,7 +6,8 @@
 #   0.28, 0.19; ranks 7-8 carry 3 % of the weight mass after the floor of 0.20, ranks 5-6 carry 17 %.
 #   Base: wide-q600k-phr2-k8-kd-r2-mw020 (62.91 / 41.69 at 75.9 dims and 9903 postings per query), the base of the masks
 #   of stage tm. Variants: -k6 and -k4 = the strongest 6 / 4 slots of every row kept (distill.static_query prune
-#   --top-k), nothing retrained. Each on tiny10 and heldout8 with dims and postings per query.
+#   --top-k), nothing retrained. Each on tiny10 and heldout8 with dims and postings per query. TK_KS="3 2" measures
+#   other limits (stage tk2: 6 and 4 cost nothing, so the limit where the quality starts to fall was still unknown).
 # New folders next to the bank tables; nothing is deleted, no package, no Sentence Transformers module.
 # Always exits 0; a failure is logged as "TK FAILED".
 set -uo pipefail
@@ -34,7 +35,7 @@ BASE_T10=$(t10 "$BASE"); BASE_H8=$(lbv "$(lab "$BASE")" heldout8); BASE_DQ=$(t2g
 log "=== tk start ($(date '+%d.%m %H:%M')): at most 6 and 4 slots per row of $BASE ($BASE_T10 / $BASE_H8 at $BASE_DQ dims and $BASE_PQ postings per query, $(tstat "$BASE" active_slots) active slots); $(free_gb) GB free on / ==="
 [ -f "$SM/$BASE/static_query.json" ] && [ -n "$BASE_T10" ] && [ -n "$BASE_H8" ] || { log "  TK FAILED: the base table or its results are missing"; log "=== tk done ($(date '+%d.%m %H:%M')) without a result ==="; exit 0; }
 DONE=()
-for k in 6 4; do
+for k in ${TK_KS:-6 4}; do
     out="$BASE-k$k"
     need_space || { log "  $out: not enough space on /; skipped"; continue; }
     prune "$BASE" "$out" --top-k "$k" || { log "  TK FAILED for $out: the table was not written"; continue; }
@@ -52,8 +53,8 @@ done
     echo "| slots per row at most | table | active slots | tiny10 | vs the base | heldout8 | vs the base | dims/query | postings/query |"
     echo "|---:|---|---:|---:|---:|---:|---:|---:|---:|"
     echo "| 8 (base) | \`$BASE\` | $(tstat "$BASE" active_slots) | $BASE_T10 | reference | $BASE_H8 | reference | $BASE_DQ | $BASE_PQ |"
-    for k in "${DONE[@]}"; do
-        out="$BASE-k$k"; v=$(t10 "$out"); h=$(lbv "$(lab "$out")" heldout8)
+    for k in 7 6 5 4 3 2 1; do                             # every variant measured so far, also by an earlier run of this stage
+        out="$BASE-k$k"; v=$(t10 "$out"); h=$(lbv "$(lab "$out")" heldout8); [ -n "$v" ] || continue
         echo "| $k | \`$out\` | $(tstat "$out" active_slots) | ${v:--} | $([ -n "$v" ] && fsub "$v" "$BASE_T10") | ${h:--} | $([ -n "$h" ] && fsub "$h" "$BASE_H8") | $(sget "dq:$out") | $(sget "pq:$out") |"
     done
     echo; echo "For comparison, the masks of stage tm on the same base: both masks 62.96 / 41.65 at 74.4 dims and 9342 postings per query. No package and no Sentence Transformers module were made."
