@@ -1,0 +1,143 @@
+{
+  "index": "full",
+  "index_path": "models/soup-v20-dqf-bias015",
+  "n_docs": 1350,
+  "n_queries": 1350,
+  "tasks": "standard cost sample",
+  "symmetric": {
+    "doc_active_mean": 378.5362962962963,
+    "query_active_mean": 122.98148148148148,
+    "query_active_median": 70.0,
+    "postings_per_query": 13945.037777777778,
+    "postings_per_query_median": 9138.5,
+    "postings_per_query_p95": 44971.549999999974,
+    "query_weight_sum_mean": 55.02982711791992,
+    "per_task": {
+      "maupqa-gpt3-cc": {
+        "n": 150,
+        "query_active_mean": 64.54666666666667,
+        "postings_per_query": 8356.66
+      },
+      "maupqa-mkqa": {
+        "n": 150,
+        "query_active_mean": 62.62,
+        "postings_per_query": 7447.886666666666
+      },
+      "maupqa-poleval2021-pairs": {
+        "n": 150,
+        "query_active_mean": 66.60666666666667,
+        "postings_per_query": 7700.793333333333
+      },
+      "maupqa-templates": {
+        "n": 150,
+        "query_active_mean": 66.17333333333333,
+        "postings_per_query": 7701.306666666666
+      },
+      "arguana-pl": {
+        "n": 150,
+        "query_active_mean": 465.06,
+        "postings_per_query": 44569.64
+      },
+      "nfcorpus-pl": {
+        "n": 150,
+        "query_active_mean": 57.653333333333336,
+        "postings_per_query": 7752.453333333333
+      },
+      "scifact-pl": {
+        "n": 150,
+        "query_active_mean": 177.26,
+        "postings_per_query": 21781.96
+      },
+      "gpt-exams": {
+        "n": 150,
+        "query_active_mean": 68.98666666666666,
+        "postings_per_query": 9744.793333333333
+      },
+      "poleval-2022-test-A-allegro-faq": {
+        "n": 75,
+        "query_active_mean": 78.6,
+        "postings_per_query": 10440.893333333333
+      },
+      "poleval-2022-test-B-allegro-faq": {
+        "n": 75,
+        "query_active_mean": 77.25333333333333,
+        "postings_per_query": 10458.8
+      }
+    },
+    "without_arguana": {
+      "n": 1200,
+      "query_active_mean": 80.22166666666666,
+      "postings_per_query": 10116.9625
+    }
+  },
+  "pairs": {
+    "wide-q600k-phr2-k8-kd-r2-mw020-k4": {
+      "doc_active_mean": 378.5362962962963,
+      "query_active_mean": 61.75925925925926,
+      "query_active_median": 37.0,
+      "postings_per_query": 8551.648148148148,
+      "postings_per_query_median": 5789.5,
+      "postings_per_query_p95": 30697.649999999998,
+      "query_weight_sum_mean": 55.402130126953125,
+      "per_task": {
+        "maupqa-gpt3-cc": {
+          "n": 150,
+          "query_active_mean": 29.233333333333334,
+          "postings_per_query": 4806.513333333333
+        },
+        "maupqa-mkqa": {
+          "n": 150,
+          "query_active_mean": 35.82,
+          "postings_per_query": 5522.82
+        },
+        "maupqa-poleval2021-pairs": {
+          "n": 150,
+          "query_active_mean": 40.38,
+          "postings_per_query": 5832.053333333333
+        },
+        "maupqa-templates": {
+          "n": 150,
+          "query_active_mean": 44.54,
+          "postings_per_query": 6314.066666666667
+        },
+        "arguana-pl": {
+          "n": 150,
+          "query_active_mean": 251.04,
+          "postings_per_query": 30209.92
+        },
+        "nfcorpus-pl": {
+          "n": 150,
+          "query_active_mean": 22.206666666666667,
+          "postings_per_query": 3396.5333333333333
+        },
+        "scifact-pl": {
+          "n": 150,
+          "query_active_mean": 66.55333333333333,
+          "postings_per_query": 9486.106666666667
+        },
+        "gpt-exams": {
+          "n": 150,
+          "query_active_mean": 33.13333333333333,
+          "postings_per_query": 5838.94
+        },
+        "poleval-2022-test-A-allegro-faq": {
+          "n": 75,
+          "query_active_mean": 32.70666666666666,
+          "postings_per_query": 5532.84
+        },
+        "poleval-2022-test-B-allegro-faq": {
+          "n": 75,
+          "query_active_mean": 33.14666666666667,
+          "postings_per_query": 5582.92
+        }
+      },
+      "without_arguana": {
+        "n": 1200,
+        "query_active_mean": 38.09916666666667,
+        "postings_per_query": 5844.364166666666
+      },
+      "query_path": "models/static-soup-v20-dqf-bias015-bank/wide-q600k-phr2-k8-kd-r2-mw020-k4",
+      "query_kind": "static table"
+    }
+  }
+}
