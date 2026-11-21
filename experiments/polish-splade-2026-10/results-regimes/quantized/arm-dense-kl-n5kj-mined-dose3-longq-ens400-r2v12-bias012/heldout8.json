@@ -1,0 +1,21 @@
+{
+  "regime": "quantized",
+  "label": "arm-dense-kl-n5kj-mined-dose3-longq-ens400-r2v12-bias012",
+  "model": "/home/jsowa/work/FlagEmbedding/models/arm-dense-kl-n5kj-mined-dose3-longq-ens400-r2v12-bias012",
+  "taskset": "heldout8",
+  "max_seq_length": null,
+  "query_model": null,
+  "min_weight": 0.0,
+  "tasks": {
+    "maupqa-gpt3.5-cc": 20.546576893267908,
+    "maupqa-multilingual-NLI": 14.808773812493106,
+    "mfaq": 63.87504935457699,
+    "poleval-2022-test-A-legal-questions": 84.37546718924519,
+    "maupqa-wiki-def": 67.87270153274622,
+    "scidocs-pl": 14.813048444872928,
+    "maupqa-1z10": 49.56703351867872,
+    "fiqa-pl": 32.3390519410739
+  },
+  "n_tasks": 8,
+  "mean_ndcg@10": 43.524712835869366
+}

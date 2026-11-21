@@ -1,0 +1,42 @@
+{
+  "pick": "arm-dense-kl-n5kj-mined-dose3-longq-ens400-r2v12-bias012",
+  "ref": "arm-dense-kl-n5kj-mined-dose3-longqseed-ens400-r2v12-bias016",
+  "threshold": 0.2,
+  "verdict": "noise",
+  "tiny10": 64.59511840604488,
+  "heldout8": 43.524712835869366,
+  "dims_per_doc": 379.24888888888887,
+  "ref_tiny10": 64.83423634636053,
+  "ref_heldout8": 43.524658299537094,
+  "ref_dims_per_doc": 375.8414814814815,
+  "delta_tiny10": -0.23911794031565137,
+  "delta_heldout8": 5.4536332271482024e-05,
+  "trec_covid": 70.1697826494521,
+  "ref_trec_covid": 70.22258817636782,
+  "groups_vs_first_column": {
+    "arguana-pl (long queries, median 153 words)": {
+      "dose3 + seed queries (lq1 control)": -0.7886900809660489,
+      "dose3 + longq (lq1)": -1.1988207822688821
+    },
+    "fiqa-pl": {
+      "dose3 + seed queries (lq1 control)": -0.2134065767328437,
+      "dose3 + longq (lq1)": -0.5369038246314659
+    },
+    "scifact-pl": {
+      "dose3 + seed queries (lq1 control)": 0.21663353440825972,
+      "dose3 + longq (lq1)": -0.7901942010173286
+    },
+    "FAQ tasks (Allegro FAQ A, B, mfaq)": {
+      "dose3 + seed queries (lq1 control)": -0.3023807971953971,
+      "dose3 + longq (lq1)": -0.4849476725428398
+    },
+    "MAUPQA tasks": {
+      "dose3 + seed queries (lq1 control)": -0.012906876457126515,
+      "dose3 + longq (lq1)": 0.030962132606884518
+    },
+    "all tasks": {
+      "dose3 + seed queries (lq1 control)": -0.11800559873857086,
+      "dose3 + longq (lq1)": -0.25082466054403635
+    }
+  }
+}

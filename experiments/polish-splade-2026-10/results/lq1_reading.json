@@ -1,0 +1,48 @@
+{
+  "pick": "arm-dense-kl-n5kj-mined-dose3-longq-ens400-r2v12-bias012",
+  "ref": "arm-dense-kl-n5kj-mined-dose3-ens400-r2v12-bias015",
+  "threshold": 0.2,
+  "verdict": "noise",
+  "tiny10": 64.59511840604488,
+  "heldout8": 43.524712835869366,
+  "dims_per_doc": 379.24888888888887,
+  "ref_tiny10": 64.95931851396324,
+  "ref_heldout8": 43.6338181871955,
+  "ref_dims_per_doc": 374.73814814814807,
+  "delta_tiny10": -0.3642001079183643,
+  "delta_heldout8": -0.10910535132613575,
+  "trec_covid": 70.1697826494521,
+  "ref_trec_covid": 72.82043671726952,
+  "groups_vs_first_column": {
+    "arguana-pl (long queries, median 153 words)": {
+      "dose3 + gooaq (v61b)": 0.26272744209369847,
+      "dose3 + seed queries (lq1 control)": -0.7886900809660489,
+      "dose3 + longq (lq1)": -1.1988207822688821
+    },
+    "fiqa-pl": {
+      "dose3 + gooaq (v61b)": -0.30439096935186427,
+      "dose3 + seed queries (lq1 control)": -0.2134065767328437,
+      "dose3 + longq (lq1)": -0.5369038246314659
+    },
+    "scifact-pl": {
+      "dose3 + gooaq (v61b)": -1.4379530151297217,
+      "dose3 + seed queries (lq1 control)": 0.21663353440825972,
+      "dose3 + longq (lq1)": -0.7901942010173286
+    },
+    "FAQ tasks (Allegro FAQ A, B, mfaq)": {
+      "dose3 + gooaq (v61b)": -0.14185596246769214,
+      "dose3 + seed queries (lq1 control)": -0.3023807971953971,
+      "dose3 + longq (lq1)": -0.4849476725428398
+    },
+    "MAUPQA tasks": {
+      "dose3 + gooaq (v61b)": -0.03467028603094224,
+      "dose3 + seed queries (lq1 control)": -0.012906876457126515,
+      "dose3 + longq (lq1)": 0.030962132606884518
+    },
+    "all tasks": {
+      "dose3 + gooaq (v61b)": -0.14339911477585618,
+      "dose3 + seed queries (lq1 control)": -0.11800559873857086,
+      "dose3 + longq (lq1)": -0.25082466054403635
+    }
+  }
+}
