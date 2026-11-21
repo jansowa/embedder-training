@@ -1,6 +1,6 @@
 # Benchmark static K6
 
-Aktualizacja: 2026-11-21T22:44:26+01:00
+Aktualizacja: 2026-11-21T22:45:08+01:00
 
 Dokumenty: soup-v20-dqf-bias015 (82M), zgodność wydania potwierdzona przez użytkownika.
 Tablica: `/mnt/d/work/enkoder-statyczny-v2/transfer-5070-20261121-static-k6/static/wide-q600k-phr2-k8-kd-r2-mw020-mask-both-k6`.
@@ -33,7 +33,7 @@ Tablica: `/mnt/d/work/enkoder-statyczny-v2/transfer-5070-20261121-static-k6/stat
 | poleval-2022-test-B-legal-questions | 81.1900 | 3060 | 76.21 | 84.70 |
 | maupqa-mqa | 18.7600 | 3060 | 17.68 | 20.02 |
 | poleval-2022-dev-0-wiki-trivia | 38.5298 | 5070 | 36.21 | 43.73 |
-| poleval-2022-test-A-wiki-trivia | brak | 5070 | 35.02 | 41.81 |
+| poleval-2022-test-A-wiki-trivia | 36.9357 | 5070 | 35.02 | 41.81 |
 | poleval-2022-test-B-wiki-trivia | brak | 5070 | 34.80 | 42.93 |
 | hotpotqa-pl | 62.5859 | 5070 | 62.34 | 64.79 |
 | msmarco-pl | brak | 5070 | 27.35 | 32.07 |
@@ -61,7 +61,8 @@ Dane wykonania:
     "nq-pl": 39.24766466877671,
     "dbpedia-pl": 32.29344541106494,
     "hotpotqa-pl": 62.585883123146836,
-    "poleval-2022-dev-0-wiki-trivia": 38.52976453374129
+    "poleval-2022-dev-0-wiki-trivia": 38.52976453374129,
+    "poleval-2022-test-A-wiki-trivia": 36.9357004970713
   },
   "skipped": {},
   "errors": {},
