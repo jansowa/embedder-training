@@ -1,6 +1,6 @@
 # Benchmark static K6
 
-Aktualizacja: 2026-11-21T09:54:49+01:00
+Aktualizacja: 2026-11-21T09:56:56+01:00
 
 Dokumenty: soup-v20-dqf-bias015 (82M), zgodność wydania potwierdzona przez użytkownika.
 Tablica: `/mnt/d/work/enkoder-statyczny-v2/transfer-5070-20261121-static-k6/static/wide-q600k-phr2-k8-kd-r2-mw020-mask-both-k6`.
@@ -49,14 +49,15 @@ SHA256 modelu 82M: `f54097ea44e47c0d56e060b9b48fa96f789b419a5012996d7602c22ae5ee
 
 Kontrola zgodności (tolerancja 0,3 pkt):
 - maupqa-mqa: 18.76197547735603; oczekiwano 18.76; różnica 0.0019754773560300976.
-- poleval-2022-test-B-legal-questions: None; oczekiwano 81.19; różnica None.
+- poleval-2022-test-B-legal-questions: 81.20515506848673; oczekiwano 81.19; różnica 0.015155068486734535.
 
 Dane wykonania:
 ```json
 {
   "started": "2026-11-21T08:00:50+01:00",
   "scores": {
-    "maupqa-mqa": 18.76197547735603
+    "maupqa-mqa": 18.76197547735603,
+    "poleval-2022-test-B-legal-questions": 81.20515506848673
   },
   "skipped": {},
   "errors": {},
