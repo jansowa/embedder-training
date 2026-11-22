@@ -1,6 +1,6 @@
 # Benchmark static K6
 
-Aktualizacja: 2026-11-21T22:46:08+01:00
+Aktualizacja: 2026-11-22T04:06:43+01:00
 
 Dokumenty: soup-v20-dqf-bias015 (82M), zgodność wydania potwierdzona przez użytkownika.
 Tablica: `/mnt/d/work/enkoder-statyczny-v2/transfer-5070-20261121-static-k6/static/wide-q600k-phr2-k8-kd-r2-mw020-mask-both-k6`.
@@ -36,11 +36,11 @@ Tablica: `/mnt/d/work/enkoder-statyczny-v2/transfer-5070-20261121-static-k6/stat
 | poleval-2022-test-A-wiki-trivia | 36.9357 | 5070 | 35.02 | 41.81 |
 | poleval-2022-test-B-wiki-trivia | 37.5712 | 5070 | 34.80 | 42.93 |
 | hotpotqa-pl | 62.5859 | 5070 | 62.34 | 64.79 |
-| msmarco-pl | brak | 5070 | 27.35 | 32.07 |
+| msmarco-pl | 28.7357 | 5070 | 27.35 | 32.07 |
 | nq-pl | 39.2477 | 5070 | 38.26 | 43.17 |
 | dbpedia-pl | 32.2934 | 5070 | 31.91 | 34.62 |
 
-Średnia 32 niedostępna: pominięte lub nieukończone zadania.
+Średnia 32: nowa **52.3731**, stara C **49,98**, pełny 82M **55,01**.
 
 Koszt z 3060 (bez ponownego pomiaru): nowa 71,0 wym./zapytanie i 9046 postings/zapytanie; stara 75,9 i 9651.
 
@@ -63,7 +63,8 @@ Dane wykonania:
     "hotpotqa-pl": 62.585883123146836,
     "poleval-2022-dev-0-wiki-trivia": 38.52976453374129,
     "poleval-2022-test-A-wiki-trivia": 36.9357004970713,
-    "poleval-2022-test-B-wiki-trivia": 37.571181867727866
+    "poleval-2022-test-B-wiki-trivia": 37.571181867727866,
+    "msmarco-pl": 28.735656188151932
   },
   "skipped": {},
   "errors": {},
@@ -76,6 +77,7 @@ Dane wykonania:
     "cache_free_bytes": 814328520704
   },
   "checkpoint_lr": 5.08036739380023e-06,
-  "resume_command": "systemctl --user start splade-long-124m-20261119.service"
+  "resume_command": "systemctl --user start splade-long-124m-20261119.service",
+  "mean32": 52.37310300905254
 }
 ```
