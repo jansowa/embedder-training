@@ -1,6 +1,6 @@
 # Benchmark static K6
 
-Aktualizacja: 2026-11-22T04:06:43+01:00
+Aktualizacja: 2026-11-22T04:06:45+01:00
 
 Dokumenty: soup-v20-dqf-bias015 (82M), zgodność wydania potwierdzona przez użytkownika.
 Tablica: `/mnt/d/work/enkoder-statyczny-v2/transfer-5070-20261121-static-k6/static/wide-q600k-phr2-k8-kd-r2-mw020-mask-both-k6`.
@@ -78,6 +78,10 @@ Dane wykonania:
   },
   "checkpoint_lr": 5.08036739380023e-06,
   "resume_command": "systemctl --user start splade-long-124m-20261119.service",
-  "mean32": 52.37310300905254
+  "mean32": 52.37310300905254,
+  "after_cleanup": {
+    "c_free_bytes": 37974106112,
+    "cache_free_bytes": 814332997632
+  }
 }
 ```
