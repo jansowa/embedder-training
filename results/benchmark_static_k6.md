@@ -1,6 +1,6 @@
 # Benchmark static K6
 
-Aktualizacja: 2026-11-22T04:06:45+01:00
+Aktualizacja: 2026-11-22T04:09:47+01:00
 
 Dokumenty: soup-v20-dqf-bias015 (82M), zgodność wydania potwierdzona przez użytkownika.
 Tablica: `/mnt/d/work/enkoder-statyczny-v2/transfer-5070-20261121-static-k6/static/wide-q600k-phr2-k8-kd-r2-mw020-mask-both-k6`.
@@ -82,6 +82,8 @@ Dane wykonania:
   "after_cleanup": {
     "c_free_bytes": 37974106112,
     "cache_free_bytes": 814332997632
-  }
+  },
+  "resume_log_excerpt": "[INFO] Resumed step 3000/3872; gradient_checkpointing=True\n\n 78%|███████▊  | 3001/3872 [00:09<00:02, 323.41it/s]\n 78%|███████▊  | 3003/3872 [00:22<00:02, 323.41it/s]\n 78%|███████▊  | 3004/3872 [00:27<00:10, 85.70it/s] \n 78%|███████▊  | 3005/3872 [00:33<00:13, 62.96it/s]\n 78%|███████▊  | 3008/3872 [00:52<00:13, 62.96it/s]\n 78%|███████▊  | 3009/3872 [00:58<00:34, 25.29it/s]\n 78%|███████▊  | 3010/3872 [01:04<00:41, 20.78it/s]\n                                                   \n{'loss': 2.8313, 'grad_norm': 81.34319305419922, 'learning_rate': 5.05166475315729e-06, 'base_loss': 0.1557, 'document_regularizer_loss': 0.0204, 'query_regularizer_loss': 0.0009, 'epoch': 1.55, 'document_regularizer_weight': 0.001, 'query_regularizer_weight': 5e-05}\n\n 78%|███████▊  | 3010/3872 [01:04<00:41, 20.78it/s]",
+  "finished": "2026-11-22T04:09:47+01:00"
 }
 ```
