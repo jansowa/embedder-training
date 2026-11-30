@@ -1,252 +1,10 @@
 # Długi etap 124M — MS MARCO
 
-Aktualizacja: 2026-11-30T01:30:31+01:00
+Aktualizacja: 2026-11-30T01:30:47+01:00
 
 {
   "W": "met",
   "cycles": [
-    {
-      "cycle": 2,
-      "start": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-1/train/sentence-transformers/splade/mnt_d_work_splade-124m_pkg-5070-124m-20261119_models_arm-b1-rc-s1p4-lr-2e-5-ep-1-loss-sparse_distill_kl_div-docreg-0_001/final",
-      "training": {
-        "start": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-1/train/sentence-transformers/splade/mnt_d_work_splade-124m_pkg-5070-124m-20261119_models_arm-b1-rc-s1p4-lr-2e-5-ep-1-loss-sparse_distill_kl_div-docreg-0_001/final",
-        "start_sha256": "ef23c09ce9872745ed9057d92fb2e68ae8c6fba9c8532a04bd2aeb92d96f32a5",
-        "config": "/mnt/c/work/embedder-training-v2/experiments/polish-splade-2026-10/configs/long-msmarco-124m-20261119/cycle-2.yaml",
-        "config_sha256": "c2f3300537804d626f722be110c00363b9ce0be5c1645265f4bef272c89a696f",
-        "data_sha256": "4d87b48d972de34151c0a3f17fe86d6acc18e96c653984e1e61660b6ce438be8",
-        "completed": true,
-        "steps": [
-          {
-            "step": 2001,
-            "gpu_step_ms": 7682.0107421875,
-            "optimizer_step_skipped": true,
-            "allocated_bytes": 2559283200,
-            "reserved_bytes": 2753560576
-          },
-          {
-            "step": 2002,
-            "gpu_step_ms": 6327.50439453125,
-            "optimizer_step_skipped": true,
-            "allocated_bytes": 2559283200,
-            "reserved_bytes": 2908749824
-          },
-          {
-            "step": 2003,
-            "gpu_step_ms": 6144.65625,
-            "optimizer_step_skipped": true,
-            "allocated_bytes": 2588316672,
-            "reserved_bytes": 2908749824
-          },
-          {
-            "step": 2004,
-            "gpu_step_ms": 6013.1611328125,
-            "optimizer_step_skipped": false,
-            "allocated_bytes": 2588316672,
-            "reserved_bytes": 2921332736
-          },
-          {
-            "step": 2005,
-            "gpu_step_ms": 6195.06591796875,
-            "optimizer_step_skipped": true,
-            "allocated_bytes": 2606310400,
-            "reserved_bytes": 2921332736
-          },
-          {
-            "step": 2006,
-            "gpu_step_ms": 6213.943359375,
-            "optimizer_step_skipped": true,
-            "allocated_bytes": 2606310400,
-            "reserved_bytes": 2921332736
-          },
-          {
-            "step": 2007,
-            "gpu_step_ms": 6398.42626953125,
-            "optimizer_step_skipped": false,
-            "allocated_bytes": 2606310400,
-            "reserved_bytes": 2921332736
-          },
-          {
-            "step": 2008,
-            "gpu_step_ms": 5954.30810546875,
-            "optimizer_step_skipped": false,
-            "allocated_bytes": 2606310400,
-            "reserved_bytes": 2921332736
-          },
-          {
-            "step": 2009,
-            "gpu_step_ms": 5905.03466796875,
-            "optimizer_step_skipped": false,
-            "allocated_bytes": 2606310400,
-            "reserved_bytes": 2921332736
-          },
-          {
-            "step": 2010,
-            "gpu_step_ms": 6058.69873046875,
-            "optimizer_step_skipped": false,
-            "allocated_bytes": 2606310400,
-            "reserved_bytes": 2923429888
-          },
-          {
-            "step": 2011,
-            "gpu_step_ms": 6011.04931640625,
-            "optimizer_step_skipped": false,
-            "allocated_bytes": 2606310400,
-            "reserved_bytes": 2923429888
-          },
-          {
-            "step": 2012,
-            "gpu_step_ms": 5846.62353515625,
-            "optimizer_step_skipped": false,
-            "allocated_bytes": 2631851520,
-            "reserved_bytes": 2923429888
-          },
-          {
-            "step": 2013,
-            "gpu_step_ms": 5869.15673828125,
-            "optimizer_step_skipped": false,
-            "allocated_bytes": 2631851520,
-            "reserved_bytes": 2923429888
-          },
-          {
-            "step": 2014,
-            "gpu_step_ms": 5892.16259765625,
-            "optimizer_step_skipped": false,
-            "allocated_bytes": 2656862208,
-            "reserved_bytes": 2923429888
-          },
-          {
-            "step": 2015,
-            "gpu_step_ms": 6082.80224609375,
-            "optimizer_step_skipped": false,
-            "allocated_bytes": 2656862208,
-            "reserved_bytes": 2923429888
-          },
-          {
-            "step": 2016,
-            "gpu_step_ms": 6802.70556640625,
-            "optimizer_step_skipped": false,
-            "allocated_bytes": 2656862208,
-            "reserved_bytes": 2923429888
-          }
-        ],
-        "started": "2026-11-20T15:12:55+01:00",
-        "execution_overrides": {
-          "gradient_checkpointing": true
-        },
-        "resume_from_checkpoint": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/train/checkpoint-2000",
-        "resume_step": 2000,
-        "weight_restore": {
-          "verified_tensors": 203,
-          "decoder_bias_restored": true
-        },
-        "loaded_bias_mean": -1.2753586769104004,
-        "resume_weight_restore": {
-          "verified_tensors": 203,
-          "decoder_bias_restored": true
-        },
-        "output_dir": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/train",
-        "step": 9721,
-        "max_steps": 9721,
-        "final": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/train/final",
-        "final_sha256": "e26a746ac9446b86e0a4d29ca29fecd871db84afece3a2b9e91bebc74aa53f41",
-        "finished": "2026-11-21T04:08:09+01:00"
-      },
-      "control": {
-        "rows": 311080,
-        "teacher_positive_mass_median": 0.962396043446425,
-        "negative_above_positive_fraction": 0.057493249324932494,
-        "miner_positive_first_fraction": 0.9128359264497878,
-        "new_negatives_fraction": 0.5737482319660537,
-        "cycle1_3060_comparison": null
-      },
-      "measurement": {
-        "model": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/measure/bias-0.25",
-        "bias": 0.25,
-        "cost": {
-          "doc_active_mean": 371.6066666666667,
-          "query_active_mean": 123.25703703703704,
-          "query_active_median": 72.0,
-          "postings_per_query": 13464.182962962963,
-          "postings_per_query_median": 9288.0,
-          "postings_per_query_p95": 38707.34999999999,
-          "query_weight_sum_mean": 54.00375747680664,
-          "per_task": {
-            "maupqa-gpt3-cc": {
-              "n": 150,
-              "query_active_mean": 69.24666666666667,
-              "postings_per_query": 8903.48
-            },
-            "maupqa-mkqa": {
-              "n": 150,
-              "query_active_mean": 62.06,
-              "postings_per_query": 7190.693333333334
-            },
-            "maupqa-poleval2021-pairs": {
-              "n": 150,
-              "query_active_mean": 65.62,
-              "postings_per_query": 7518.333333333333
-            },
-            "maupqa-templates": {
-              "n": 150,
-              "query_active_mean": 64.0,
-              "postings_per_query": 7282.04
-            },
-            "arguana-pl": {
-              "n": 150,
-              "query_active_mean": 431.76,
-              "postings_per_query": 38130.42
-            },
-            "nfcorpus-pl": {
-              "n": 150,
-              "query_active_mean": 57.92,
-              "postings_per_query": 7785.18
-            },
-            "scifact-pl": {
-              "n": 150,
-              "query_active_mean": 201.26,
-              "postings_per_query": 23401.046666666665
-            },
-            "gpt-exams": {
-              "n": 150,
-              "query_active_mean": 71.08,
-              "postings_per_query": 9879.546666666667
-            },
-            "poleval-2022-test-A-allegro-faq": {
-              "n": 75,
-              "query_active_mean": 87.86666666666666,
-              "postings_per_query": 11257.946666666667
-            },
-            "poleval-2022-test-B-allegro-faq": {
-              "n": 75,
-              "query_active_mean": 84.86666666666666,
-              "postings_per_query": 10915.866666666667
-            }
-          },
-          "without_arguana": {
-            "n": 1200,
-            "query_active_mean": 84.69416666666666,
-            "postings_per_query": 10380.903333333334
-          }
-        },
-        "tiny10": {
-          "score": 64.92129100163017,
-          "tasks": {
-            "maupqa-gpt3-cc": 18.850913519541056,
-            "maupqa-mkqa": 67.3072049693904,
-            "maupqa-poleval2021-pairs": 83.98735695631615,
-            "maupqa-templates": 76.89299876800936,
-            "poleval-2022-test-A-allegro-faq": 79.06374692800578,
-            "poleval-2022-test-B-allegro-faq": 75.1196626728159,
-            "arguana-pl": 48.191415028612695,
-            "nfcorpus-pl": 33.758835492490945,
-            "scifact-pl": 66.95378312995567,
-            "gpt-exams": 99.08699255116369
-          },
-          "file": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/measure/tiny10/results.json"
-        }
-      },
-      "gain_tiny10_vs_s1p4": 0.30129100163016176
-    },
     {
       "cycle": 1,
       "start": "/mnt/d/work/splade-124m/pkg-5070-124m-20261119/models/arm-b1-rc-s1p4",
@@ -488,6 +246,248 @@ Aktualizacja: 2026-11-30T01:30:31+01:00
         }
       },
       "gain_tiny10_vs_s1p4": 0.3094212687719988
+    },
+    {
+      "cycle": 2,
+      "start": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-1/train/sentence-transformers/splade/mnt_d_work_splade-124m_pkg-5070-124m-20261119_models_arm-b1-rc-s1p4-lr-2e-5-ep-1-loss-sparse_distill_kl_div-docreg-0_001/final",
+      "training": {
+        "start": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-1/train/sentence-transformers/splade/mnt_d_work_splade-124m_pkg-5070-124m-20261119_models_arm-b1-rc-s1p4-lr-2e-5-ep-1-loss-sparse_distill_kl_div-docreg-0_001/final",
+        "start_sha256": "ef23c09ce9872745ed9057d92fb2e68ae8c6fba9c8532a04bd2aeb92d96f32a5",
+        "config": "/mnt/c/work/embedder-training-v2/experiments/polish-splade-2026-10/configs/long-msmarco-124m-20261119/cycle-2.yaml",
+        "config_sha256": "c2f3300537804d626f722be110c00363b9ce0be5c1645265f4bef272c89a696f",
+        "data_sha256": "4d87b48d972de34151c0a3f17fe86d6acc18e96c653984e1e61660b6ce438be8",
+        "completed": true,
+        "steps": [
+          {
+            "step": 2001,
+            "gpu_step_ms": 7682.0107421875,
+            "optimizer_step_skipped": true,
+            "allocated_bytes": 2559283200,
+            "reserved_bytes": 2753560576
+          },
+          {
+            "step": 2002,
+            "gpu_step_ms": 6327.50439453125,
+            "optimizer_step_skipped": true,
+            "allocated_bytes": 2559283200,
+            "reserved_bytes": 2908749824
+          },
+          {
+            "step": 2003,
+            "gpu_step_ms": 6144.65625,
+            "optimizer_step_skipped": true,
+            "allocated_bytes": 2588316672,
+            "reserved_bytes": 2908749824
+          },
+          {
+            "step": 2004,
+            "gpu_step_ms": 6013.1611328125,
+            "optimizer_step_skipped": false,
+            "allocated_bytes": 2588316672,
+            "reserved_bytes": 2921332736
+          },
+          {
+            "step": 2005,
+            "gpu_step_ms": 6195.06591796875,
+            "optimizer_step_skipped": true,
+            "allocated_bytes": 2606310400,
+            "reserved_bytes": 2921332736
+          },
+          {
+            "step": 2006,
+            "gpu_step_ms": 6213.943359375,
+            "optimizer_step_skipped": true,
+            "allocated_bytes": 2606310400,
+            "reserved_bytes": 2921332736
+          },
+          {
+            "step": 2007,
+            "gpu_step_ms": 6398.42626953125,
+            "optimizer_step_skipped": false,
+            "allocated_bytes": 2606310400,
+            "reserved_bytes": 2921332736
+          },
+          {
+            "step": 2008,
+            "gpu_step_ms": 5954.30810546875,
+            "optimizer_step_skipped": false,
+            "allocated_bytes": 2606310400,
+            "reserved_bytes": 2921332736
+          },
+          {
+            "step": 2009,
+            "gpu_step_ms": 5905.03466796875,
+            "optimizer_step_skipped": false,
+            "allocated_bytes": 2606310400,
+            "reserved_bytes": 2921332736
+          },
+          {
+            "step": 2010,
+            "gpu_step_ms": 6058.69873046875,
+            "optimizer_step_skipped": false,
+            "allocated_bytes": 2606310400,
+            "reserved_bytes": 2923429888
+          },
+          {
+            "step": 2011,
+            "gpu_step_ms": 6011.04931640625,
+            "optimizer_step_skipped": false,
+            "allocated_bytes": 2606310400,
+            "reserved_bytes": 2923429888
+          },
+          {
+            "step": 2012,
+            "gpu_step_ms": 5846.62353515625,
+            "optimizer_step_skipped": false,
+            "allocated_bytes": 2631851520,
+            "reserved_bytes": 2923429888
+          },
+          {
+            "step": 2013,
+            "gpu_step_ms": 5869.15673828125,
+            "optimizer_step_skipped": false,
+            "allocated_bytes": 2631851520,
+            "reserved_bytes": 2923429888
+          },
+          {
+            "step": 2014,
+            "gpu_step_ms": 5892.16259765625,
+            "optimizer_step_skipped": false,
+            "allocated_bytes": 2656862208,
+            "reserved_bytes": 2923429888
+          },
+          {
+            "step": 2015,
+            "gpu_step_ms": 6082.80224609375,
+            "optimizer_step_skipped": false,
+            "allocated_bytes": 2656862208,
+            "reserved_bytes": 2923429888
+          },
+          {
+            "step": 2016,
+            "gpu_step_ms": 6802.70556640625,
+            "optimizer_step_skipped": false,
+            "allocated_bytes": 2656862208,
+            "reserved_bytes": 2923429888
+          }
+        ],
+        "started": "2026-11-20T15:12:55+01:00",
+        "execution_overrides": {
+          "gradient_checkpointing": true
+        },
+        "resume_from_checkpoint": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/train/checkpoint-2000",
+        "resume_step": 2000,
+        "weight_restore": {
+          "verified_tensors": 203,
+          "decoder_bias_restored": true
+        },
+        "loaded_bias_mean": -1.2753586769104004,
+        "resume_weight_restore": {
+          "verified_tensors": 203,
+          "decoder_bias_restored": true
+        },
+        "output_dir": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/train",
+        "step": 9721,
+        "max_steps": 9721,
+        "final": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/train/final",
+        "final_sha256": "e26a746ac9446b86e0a4d29ca29fecd871db84afece3a2b9e91bebc74aa53f41",
+        "finished": "2026-11-21T04:08:09+01:00"
+      },
+      "control": {
+        "rows": 311080,
+        "teacher_positive_mass_median": 0.962396043446425,
+        "negative_above_positive_fraction": 0.057493249324932494,
+        "miner_positive_first_fraction": 0.9128359264497878,
+        "new_negatives_fraction": 0.5737482319660537,
+        "cycle1_3060_comparison": null
+      },
+      "measurement": {
+        "model": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/measure/bias-0.25",
+        "bias": 0.25,
+        "cost": {
+          "doc_active_mean": 371.6066666666667,
+          "query_active_mean": 123.25703703703704,
+          "query_active_median": 72.0,
+          "postings_per_query": 13464.182962962963,
+          "postings_per_query_median": 9288.0,
+          "postings_per_query_p95": 38707.34999999999,
+          "query_weight_sum_mean": 54.00375747680664,
+          "per_task": {
+            "maupqa-gpt3-cc": {
+              "n": 150,
+              "query_active_mean": 69.24666666666667,
+              "postings_per_query": 8903.48
+            },
+            "maupqa-mkqa": {
+              "n": 150,
+              "query_active_mean": 62.06,
+              "postings_per_query": 7190.693333333334
+            },
+            "maupqa-poleval2021-pairs": {
+              "n": 150,
+              "query_active_mean": 65.62,
+              "postings_per_query": 7518.333333333333
+            },
+            "maupqa-templates": {
+              "n": 150,
+              "query_active_mean": 64.0,
+              "postings_per_query": 7282.04
+            },
+            "arguana-pl": {
+              "n": 150,
+              "query_active_mean": 431.76,
+              "postings_per_query": 38130.42
+            },
+            "nfcorpus-pl": {
+              "n": 150,
+              "query_active_mean": 57.92,
+              "postings_per_query": 7785.18
+            },
+            "scifact-pl": {
+              "n": 150,
+              "query_active_mean": 201.26,
+              "postings_per_query": 23401.046666666665
+            },
+            "gpt-exams": {
+              "n": 150,
+              "query_active_mean": 71.08,
+              "postings_per_query": 9879.546666666667
+            },
+            "poleval-2022-test-A-allegro-faq": {
+              "n": 75,
+              "query_active_mean": 87.86666666666666,
+              "postings_per_query": 11257.946666666667
+            },
+            "poleval-2022-test-B-allegro-faq": {
+              "n": 75,
+              "query_active_mean": 84.86666666666666,
+              "postings_per_query": 10915.866666666667
+            }
+          },
+          "without_arguana": {
+            "n": 1200,
+            "query_active_mean": 84.69416666666666,
+            "postings_per_query": 10380.903333333334
+          }
+        },
+        "tiny10": {
+          "score": 64.92129100163017,
+          "tasks": {
+            "maupqa-gpt3-cc": 18.850913519541056,
+            "maupqa-mkqa": 67.3072049693904,
+            "maupqa-poleval2021-pairs": 83.98735695631615,
+            "maupqa-templates": 76.89299876800936,
+            "poleval-2022-test-A-allegro-faq": 79.06374692800578,
+            "poleval-2022-test-B-allegro-faq": 75.1196626728159,
+            "arguana-pl": 48.191415028612695,
+            "nfcorpus-pl": 33.758835492490945,
+            "scifact-pl": 66.95378312995567,
+            "gpt-exams": 99.08699255116369
+          },
+          "file": "/mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/measure/tiny10/results.json"
+        }
+      },
+      "gain_tiny10_vs_s1p4": 0.30129100163016176
     }
   ],
   "omitted_only": "cycle-1 negative overlap versus 3060",
