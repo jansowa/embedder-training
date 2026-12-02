@@ -1,6 +1,6 @@
 # Długi etap 124M — MS MARCO
 
-Aktualizacja: 2026-12-02T15:43:22+01:00
+Aktualizacja: 2026-12-02T15:44:36+01:00
 
 {
   "W": "met",
