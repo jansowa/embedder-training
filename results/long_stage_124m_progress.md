@@ -1,6 +1,6 @@
 # Długi etap 124M — MS MARCO
 
-Aktualizacja: 2026-12-10T15:09:34+01:00
+Aktualizacja: 2026-12-10T15:09:59+01:00
 
 {
   "W": "met",
@@ -903,5 +903,5 @@ Aktualizacja: 2026-12-10T15:09:34+01:00
     "reference_rc_d3_mean19": 56.652,
     "reference_d3m_mean19": 56.703
   },
-  "completed": "2026-12-08T15:58:04+01:00"
+  "completed": "2026-12-10T15:09:59+01:00"
 }
