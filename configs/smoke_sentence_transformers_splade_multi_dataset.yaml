@@ -1,0 +1,20 @@
+backend: sentence-transformers
+training_type: splade
+
+train_data:
+  - dataset-small-no_in_batch_neg
+  - smoke-data/filtering-smoke
+
+output_dir: runs/smoke/sentence-transformers-splade-multi-dataset
+dataset_mix_strategy: proportional_batch_best_effort
+
+sentence_transformers:
+  model_name_or_path: hf-internal-testing/tiny-random-BertForMaskedLM
+  max_steps: 2
+  train_batch_size: 4
+  negatives_per_query: 1
+  batch_sampler: no_duplicates
+  save_strategy: "no"
+  report_to: []
+  document_regularizer_weight: 0.00003
+  query_regularizer_weight: 0.00005

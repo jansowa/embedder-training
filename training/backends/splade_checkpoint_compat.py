@@ -98,6 +98,11 @@ def restore_and_verify_mlm_weights(model, checkpoint: Path) -> dict:
                 auto.lm_head.bias.copy_(expected)
             repaired = True
         actual = auto.state_dict()
+        # Older Transformers checkpoints can serialize position_ids even though
+        # current RoBERTa registers that buffer as non-persistent. Verify it
+        # against the live buffer rather than treating it as a missing weight.
+        for name, value in auto.named_buffers():
+            actual.setdefault(name, value)
         for name in saved.keys():
             if name not in actual or not torch.equal(actual[name].detach().cpu(), saved.get_tensor(name)):
                 raise ValueError(f"Loaded MLM tensor differs from the checkpoint: {name}")

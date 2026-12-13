@@ -1,0 +1,30 @@
+backend: sentence-transformers
+training_type: splade
+
+train_data_groups:
+  - name: small-only
+    train_data: dataset-small-no_in_batch_neg
+  - name: filtering-only
+    train_data: smoke-data/filtering-smoke
+  - name: small-plus-filtering
+    train_data:
+      - dataset-small-no_in_batch_neg
+      - smoke-data/filtering-smoke
+
+runs_dir: runs/smoke/sentence-transformers-splade-train-data-groups
+dataset_mix_strategy: proportional_batch_best_effort
+
+architectures:
+  - hf-internal-testing/tiny-random-BertForMaskedLM
+
+hparams:
+  - max_steps: 2
+    train_batch_size: 4
+    negatives_per_query: 1
+    batch_sampler: no_duplicates
+    save_strategy: "no"
+    document_regularizer_weight: 0.00003
+    query_regularizer_weight: 0.00005
+
+sentence_transformers:
+  report_to: []

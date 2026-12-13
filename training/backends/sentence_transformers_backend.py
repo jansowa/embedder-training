@@ -511,8 +511,8 @@ def _splade_loss_kwargs(backend_config: dict[str, Any]) -> dict[str, Any]:
     return kwargs
 
 
-SPLADE_DISTILLATION_LOSSES = {"sparse_margin_mse", "sparse_distill_kl_div", "sparse_kl_plus_mnrl"}
-SPLADE_SCORES_LAYOUT_LOSSES = {"sparse_distill_kl_div", "sparse_kl_plus_mnrl"}
+SPLADE_DISTILLATION_LOSSES = {"sparse_margin_mse", "sparse_distill_kl_div", "sparse_kl_plus_mnrl", "sparse_kl_plus_margin_mse"}
+SPLADE_SCORES_LAYOUT_LOSSES = {"sparse_distill_kl_div", "sparse_kl_plus_mnrl", "sparse_kl_plus_margin_mse"}
 
 
 def _load_sparse_kl_plus_mnrl_loss():
@@ -553,7 +553,7 @@ def _splade_base_loss_name(backend_config: dict[str, Any]) -> str:
     if loss_name not in {"sparse_multiple_negatives_ranking", *SPLADE_DISTILLATION_LOSSES}:
         raise SentenceTransformersConfigError(
             "'sentence_transformers.loss' must be one of: sparse_multiple_negatives_ranking, sparse_margin_mse, "
-            "sparse_distill_kl_div, sparse_kl_plus_mnrl."
+            "sparse_distill_kl_div, sparse_kl_plus_mnrl, sparse_kl_plus_margin_mse."
         )
     return loss_name
 
@@ -1607,6 +1607,11 @@ def run_splade_training(request: TrainingRequest) -> int:
         ranking_loss = SparseMarginMSELoss(model)
     elif loss_name == "sparse_distill_kl_div":
         ranking_loss = _load_sparse_kl_loss()(model, temperature=float(backend_config.get("kl_temperature", 2.0)))
+    elif loss_name == "sparse_kl_plus_margin_mse":
+        from training.backends.splade_kl_margin import SparseKLPlusMarginMSELoss
+        ranking_loss = SparseKLPlusMarginMSELoss(model,
+            temperature=float(backend_config.get("kl_temperature", 2.0)),
+            margin_mse_weight=float(backend_config.get("margin_mse_weight", .05)))
     elif loss_name == "sparse_kl_plus_mnrl":
         ranking_loss = _load_sparse_kl_plus_mnrl_loss()(
             model,
@@ -1637,6 +1642,9 @@ def run_splade_training(request: TrainingRequest) -> int:
         loss=loss,
     )
     configure_head_optimizer(trainer, model, backend_config)
+    if backend_config.get("epoch_data_blocks"):
+        from training.backends.splade_epoch_blocks import install_epoch_blocks
+        install_epoch_blocks(trainer, int(backend_config["epoch_data_blocks"]))
     _configure_splade_regularizer_scheduler(trainer, backend_config)
     activation_stats_callback = _build_splade_activation_stats_callback(model, loaded.rows, backend_config)
     if activation_stats_callback is not None and hasattr(trainer, "add_callback"):

@@ -1,0 +1,67 @@
+backend: sentence-transformers
+training_type: splade
+runs_dir: runs/polish-splade-dataset-small-lr2e-6
+timestamp_output_dir: true
+train_data: hotpotqa-b001f0005-r100-synth-pos-filter2350-no_in_batch_neg
+
+architectures:
+  - sdadas/polish-distilroberta
+#  - sdadas/polish-roberta-base-v2
+  # This checkpoint is published as BertModel/feature-extraction, so SPLADE can
+  # construct a MaskedLM head, but the head may not load pretrained weights.
+#  - allegro/herbert-base-cased
+
+hparams:
+  # - learning_rate: 2e-6
+  #   num_train_epochs: 1
+  #   document_regularizer_weight: 0.001
+  #   loss: sparse_margin_mse
+  # - learning_rate: 5e-6
+  #   num_train_epochs: 1
+  #   document_regularizer_weight: 0.001
+  #   loss: sparse_multiple_negatives_ranking
+#  - learning_rate: 1e-6
+#    num_train_epochs: 1
+#    document_regularizer_weight: 0.001
+#    loss: sparse_multiple_negatives_ranking
+#  - learning_rate: 1e-5
+#    num_train_epochs: 1
+#    document_regularizer_weight: 0.001
+#    loss: sparse_multiple_negatives_ranking
+  - learning_rate: 5e-5
+    num_train_epochs: 1
+    document_regularizer_weight: 0.001
+    loss: sparse_multiple_negatives_ranking
+#  - learning_rate: 1e-4
+#    num_train_epochs: 1
+#    document_regularizer_weight: 0.001
+#    loss: sparse_multiple_negatives_ranking
+
+
+sentence_transformers:
+  max_seq_length: 512
+  train_batch_size: 4
+  batch_sampler: no_duplicates
+  gradient_accumulation_steps: 8
+  gradient_checkpointing: true
+  fp16: true
+  splade_pooling_chunk_size: 32
+  negatives_per_query: 10
+  save_strategy: steps
+  save_steps: 50
+  keep_epoch_checkpoints: true
+  save_total_limit: 7
+  report_to:
+    - wandb
+  # document_regularizer_weight: 0.00003
+  query_regularizer_weight: 0.00005
+  # score_normalization: none
+  # score_normalization: per_query_minmax
+  # score_normalization: per_query_zscore
+  splade_activation_stats:
+    enabled: true
+    sample_size: 128
+    batch_size: 16
+    interval_steps: 500
+    quantization_factor: 100
+    include_negatives: true
