@@ -1,0 +1,57 @@
+backend: sentence-transformers
+training_type: splade
+timestamp_output_dir: true
+save_resolved_config: true
+train_data: datasets/arms/mlm-followup-20261111/mined-80k-scored.jsonl
+dataset_mix_strategy: concat_shuffle
+dataset_filter: null
+hparams:
+- learning_rate: 5.0e-06
+  num_train_epochs: 1
+  document_regularizer_weight: 0.0019200000000000003
+  loss: sparse_distill_kl_div
+sentence_transformers:
+  model_kwargs:
+    device_map: cpu
+  max_seq_length: 256
+  train_batch_size: 8
+  gradient_accumulation_steps: 4
+  gradient_checkpointing: true
+  splade_pooling_chunk_size: 8
+  batch_sampler: no_duplicates
+  seed: 42
+  warmup_steps: 50
+  warmup_ratio: 0.0
+  lr_scheduler_type: constant_with_warmup
+  scale: 1.0
+  negatives_per_query: 10
+  query_prefix: ''
+  passage_prefix: ''
+  query_regularizer_weight: 9.600000000000002e-05
+  splade_regularizer_scheduler: false
+  splade_train_only_head: false
+  save_strategy: steps
+  save_steps: 100
+  save_total_limit: 2
+  keep_epoch_checkpoints: true
+  logging_steps: 25
+  splade_activation_stats:
+    interval_steps: 250
+    sample_size: 256
+    batch_size: 8
+    include_negatives: true
+  report_to: []
+  bf16: false
+  fp16: true
+  kl_temperature: 2.0
+  score_normalization: none
+  score_scale: 1.0
+benchmark:
+  run_pirb: false
+  scope: tiny
+  max_seq_length: 512
+  checkpoints:
+  - final
+architectures:
+- cache/mlm-followup-20261111/start-A
+runs_dir: runs/arm-mlm-followup-20261111-mined

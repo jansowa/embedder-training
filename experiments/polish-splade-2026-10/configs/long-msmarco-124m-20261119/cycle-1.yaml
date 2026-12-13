@@ -1,7 +1,7 @@
 backend: sentence-transformers
 training_type: splade
 runs_dir: /mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-1/train
-timestamp_output_dir: true
+timestamp_output_dir: false
 save_resolved_config: true
 train_data: /mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-1/scored-all.jsonl
 architectures:

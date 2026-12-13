@@ -1,11 +1,11 @@
 backend: sentence-transformers
 training_type: splade
 runs_dir: /mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/train
-timestamp_output_dir: true
+timestamp_output_dir: false
 save_resolved_config: true
 train_data: /mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/scored-all.jsonl
 architectures:
-- __PREVIOUS_CYCLE_1_FINAL__
+- /mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-1/train/sentence-transformers/splade/mnt_d_work_splade-124m_pkg-5070-124m-20261119_models_arm-b1-rc-s1p4-lr-2e-5-ep-1-loss-sparse_distill_kl_div-docreg-0_001/final
 hparams:
 - learning_rate: 2e-5
   num_train_epochs: 1
@@ -18,7 +18,7 @@ sentence_transformers:
   train_batch_size: 2
   batch_sampler: no_duplicates
   gradient_accumulation_steps: 16
-  gradient_checkpointing: false
+  gradient_checkpointing: true
   splade_fused_head: exact
   fp16: true
   splade_pooling_chunk_size: 8
@@ -39,3 +39,4 @@ benchmark:
   query_instruction: ''
   checkpoints:
   - final
+output_dir: /mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-2/train

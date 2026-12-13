@@ -1,11 +1,11 @@
 backend: sentence-transformers
 training_type: splade
 runs_dir: /mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/dose3/train
-timestamp_output_dir: true
+timestamp_output_dir: false
 save_resolved_config: true
 train_data: /mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/dose3/scored.jsonl
 architectures:
-- __BEST_CYCLE_FINAL__
+- /mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/cycle-1/train/sentence-transformers/splade/mnt_d_work_splade-124m_pkg-5070-124m-20261119_models_arm-b1-rc-s1p4-lr-2e-5-ep-1-loss-sparse_distill_kl_div-docreg-0_001/final
 hparams:
 - learning_rate: 2e-5
   num_train_epochs: 2
@@ -25,10 +25,12 @@ sentence_transformers:
   negatives_per_query: 10
   score_normalization: none
   kl_temperature: 2.0
-  save_strategy: 'no'
+  save_strategy: steps
   keep_epoch_checkpoints: false
   report_to: []
   query_regularizer_weight: 5.0e-05
+  save_steps: 1000
+  save_total_limit: 1
 benchmark:
   run_pirb: false
   scope: tiny
@@ -36,3 +38,4 @@ benchmark:
   query_instruction: ''
   checkpoints:
   - final
+output_dir: /mnt/c/work/embedder-training-v2/cache/long-msmarco-124m-20261119/dose3/train
