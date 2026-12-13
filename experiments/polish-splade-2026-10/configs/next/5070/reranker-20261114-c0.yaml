@@ -1,0 +1,40 @@
+backend: sentence-transformers
+training_type: splade
+runs_dir: runs/arm-reranker-20261114-c0
+timestamp_output_dir: true
+save_resolved_config: true
+train_data: datasets/arms/reranker-20261114/C0-scored.jsonl
+architectures:
+- cache/mlm-stage2-20261111/start-t1-b
+hparams:
+- learning_rate: 2e-5
+  num_train_epochs: 2
+  document_regularizer_weight: 0.001
+  loss: sparse_distill_kl_div
+sentence_transformers:
+  max_seq_length: 512
+  warmup_ratio: 0.1
+  lr_scheduler_type: linear
+  train_batch_size: 2
+  batch_sampler: no_duplicates
+  gradient_accumulation_steps: 16
+  gradient_checkpointing: false
+  fp16: true
+  splade_pooling_chunk_size: 8
+  negatives_per_query: 10
+  score_normalization: none
+  kl_temperature: 2.0
+  save_strategy: steps
+  keep_epoch_checkpoints: true
+  report_to: []
+  query_regularizer_weight: 5.0e-05
+  save_steps: 100
+  save_total_limit: 2
+  splade_fused_head: exact
+benchmark:
+  run_pirb: false
+  scope: tiny
+  max_seq_length: 512
+  query_instruction: ''
+  checkpoints:
+  - final
