@@ -4,6 +4,28 @@ from pathlib import Path
 import os
 import runpy
 import sys
+import re
+
+_JVM_MEMORY_CONFIGURED = False
+
+
+def configure_jvm_memory():
+    """Bound only the evaluation JVM; host and WSL memory settings stay external."""
+    global _JVM_MEMORY_CONFIGURED
+    if _JVM_MEMORY_CONFIGURED:
+        return
+    try:
+        import jnius_config
+    except ImportError:
+        return  # Non-Java PIRB backends need no JVM.
+    heap = os.environ.get('PIRB_JAVA_MAX_HEAP', '4g')
+    if not re.fullmatch(r'[1-9][0-9]*[mMgG]', heap):
+        raise ValueError('PIRB_JAVA_MAX_HEAP must be a positive size such as 4g')
+    if getattr(jnius_config, 'vm_running', False):
+        raise RuntimeError('Configure PIRB JVM memory before importing Java-backed modules')
+    jnius_config.add_options('-Xmx' + heap)
+    _JVM_MEMORY_CONFIGURED = True
+    print('[PIRB] Evaluation JVM max heap=' + heap, flush=True)
 
 
 def main(argv=None):
@@ -15,6 +37,7 @@ def main(argv=None):
     # first PyTorch import; keep training and evaluation in separate processes.
     keys = ("PYTORCH_CUDA_ALLOC_CONF", "PYTORCH_ALLOC_CONF")
     previous_allocator = {key: os.environ.pop(key) for key in keys if key in os.environ}
+    configure_jvm_memory()
     print("[PIRB] Default CUDA allocator; training allocator settings removed", flush=True)
     target = str(Path(arguments[0]).resolve())
     previous_argv, previous_path = sys.argv, sys.path[:]
