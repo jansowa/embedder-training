@@ -1,0 +1,25 @@
+[Unit]
+Description=SPLADE planner 12 Nov safe U boundary
+StartLimitIntervalSec=1800
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=@REPO@
+ExecStart=@REPO@/.venv/bin/python @REPO@/experiments/polish-splade-2026-10/queues/activate_5070_query_plan.py
+Environment=PATH=/usr/lib/wsl/lib:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=WANDB_MODE=disabled
+Environment=ORPHAN_GUARD_EXEMPT=1
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=@REPO@
+Environment=OMP_NUM_THREADS=2
+Environment=MKL_NUM_THREADS=2
+Restart=on-failure
+RestartSec=30
+KillMode=control-group
+TimeoutStopSec=90
+StandardOutput=append:@REPO@/logs/splade-query-boundary.log
+StandardError=inherit
+
+[Install]
+WantedBy=default.target

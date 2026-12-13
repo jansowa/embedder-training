@@ -117,7 +117,8 @@ def worker(config: Path, tag: str, *, artifact_prefix: str = "mlm-p1-ab", resume
     attach_checkpoint_observer(Monitor)
     command = ["--config", str(config)]
     if resume_from_checkpoint is not None:
-        command.extend(["--resume-from-checkpoint", str(resume_from_checkpoint)])
+        from queue_5070_resume_paths import resume_cli_path
+        command.extend(["--resume-from-checkpoint", str(resume_cli_path(resume_from_checkpoint))])
     rc = train_main(command)
     if rc:
         return rc

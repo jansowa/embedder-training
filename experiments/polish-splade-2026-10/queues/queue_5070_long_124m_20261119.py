@@ -69,16 +69,26 @@ def train(tag,start,rows,template,env,gc,profile=False):
     if record.exists():
         saved=json.loads(record.read_text());assert saved['completed'] and digest(Path(saved['final'])/'model.safetensors')==saved['final_sha256'];return saved
     cfg=yaml.safe_load(template.read_text());cfg.update(architectures=[str(start)],train_data=str(rows),runs_dir=str(BASE/tag/'train'),timestamp_output_dir=False)
+    # Chaining model paths into generated directory names exceeds NAME_MAX
+    # from cycle 2 onwards. Keep the existing cycle-1 resume location intact.
+    if not profile and tag!='cycle-1':
+        cfg['output_dir']=str(BASE/tag/'train')
     st=cfg['sentence_transformers'];assert st['train_batch_size']==2 and st['gradient_accumulation_steps']==16
     st.update(report_to=[],gradient_checkpointing=gc)
     if profile:st.update(max_steps=16,save_strategy='no',keep_epoch_checkpoints=False)
     else:st.update(save_strategy='steps',save_steps=1000,save_total_limit=1,keep_epoch_checkpoints=False)
-    path=CONFIGS/(tag+'.yaml');path.write_text(yaml.safe_dump(cfg,sort_keys=False))
+    path=CONFIGS/(tag+'.yaml')
     argv=[PYTHON,Path(__file__).with_name('train_124m_worker_20261119.py'),'--config',path,'--record',record]
     # Resume the same cycle/schedule only from an intact last checkpoint.
     checkpoints=sorted((BASE/tag/'train').rglob('checkpoint-*'),key=lambda p:int(p.name.split('-')[-1]))
     checkpoints=[p for p in checkpoints if (p/'optimizer.pt').exists() and (p/'scheduler.pt').exists() and (p/'trainer_state.json').exists()]
-    if checkpoints:argv+=['--resume',checkpoints[-1]]
+    if checkpoints:
+        # Preserve the immutable run configuration. Activation recomputation
+        # is a recorded execution override, not a new training schedule.
+        original=yaml.safe_load((checkpoints[-1].parent/'resolved_config.yaml').read_text())
+        st['gradient_checkpointing']=original['sentence_transformers']['gradient_checkpointing']
+        argv+=['--resume',checkpoints[-1],'--activation-checkpointing']
+    path.write_text(yaml.safe_dump(cfg,sort_keys=False))
     run(argv,'124m-train-'+tag,env)
     return json.loads(record.read_text())
 
@@ -149,6 +159,10 @@ def main():
             gc=True;profile=train('profile-gc',START,smoke,CONFIGS/'cycle-1.yaml',env,True,True)
         steps=[p for p in profile['steps'][2:] if not p.get('optimizer_step_skipped')];assert steps,'No valid profiled optimizer steps'
         secs=statistics.median(p['gpu_step_ms'] for p in steps)/1000
+        # Leave the completed no-GC profile intact, but use activation
+        # recomputation for production runs, including checkpoint resumes.
+        # A resumed worker previously failed a CUDA allocation after WSL restart.
+        gc=True
         result.update(gradient_checkpointing=gc,profile=profile,estimate=dict(gpu_optimizer_step_seconds=secs,rows_per_optimizer_step=32,
             train_hours_per_311080_rows=secs*math.ceil(311080/32)/3600,teacher_mining_hours_not_yet_measured=True))
         save_json(SUMMARY,result);commit_report(result)

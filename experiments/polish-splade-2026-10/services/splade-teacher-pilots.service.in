@@ -1,0 +1,25 @@
+[Unit]
+Description=SPLADE matched 80k teacher pilots P0 P1 P2
+StartLimitIntervalSec=1800
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=@REPO@
+ExecStart=@REPO@/.venv/bin/python @REPO@/experiments/polish-splade-2026-10/queues/queue_5070_teacher_pilots.py
+Environment=TEACHER_PILOTS_APPROVED=yes
+Environment=PATH=/usr/lib/wsl/lib:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=ORPHAN_GUARD_EXEMPT=1
+Environment=WANDB_MODE=disabled
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=@REPO@
+Restart=on-failure
+RestartSec=20
+KillMode=control-group
+OOMPolicy=stop
+TimeoutStopSec=90
+StandardOutput=append:@REPO@/logs/mlm-teacher-pilots-20261111-service.log
+StandardError=inherit
+
+[Install]
+WantedBy=default.target

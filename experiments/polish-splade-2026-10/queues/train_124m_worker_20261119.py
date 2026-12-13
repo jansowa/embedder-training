@@ -11,9 +11,15 @@ from training.backends.splade_checkpoint_compat import restore_and_verify_mlm_we
 from training.train import main as train_main
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--config',required=True);parser.add_argument('--record',required=True);parser.add_argument('--resume');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--config',required=True);parser.add_argument('--record',required=True);parser.add_argument('--resume');parser.add_argument('--activation-checkpointing',action='store_true');args=parser.parse_args()
     config=Path(args.config);cfg=yaml.safe_load(config.read_text());start=Path(cfg['architectures'][0]);data=Path(cfg['train_data'])
     result=dict(start=str(start),start_sha256=digest(start/'model.safetensors'),config=str(config),config_sha256=digest(config),data_sha256=digest(data),completed=False,steps=[],started=now())
+    if args.activation_checkpointing:
+        result['execution_overrides']={'gradient_checkpointing':True}
+        original_training_args=backend._training_args
+        def training_args(output_dir,backend_config,training_arguments_cls):
+            return original_training_args(output_dir,dict(backend_config,gradient_checkpointing=True),training_arguments_cls)
+        backend._training_args=training_args
     build_original=backend._build_splade_model
     def build(*a,**kw):
         model=build_original(*a,**kw);clear_single_device_map(model[0].auto_model)
@@ -21,10 +27,21 @@ def main():
         result['loaded_bias_mean']=float(model[0].auto_model.lm_head.bias.detach().float().mean())
         return model
     backend._build_splade_model=build
-    if args.resume:SparseEncoderTrainer._load_from_checkpoint=lambda trainer,path:reload_sparse_model_on_cpu(trainer,Path(path))
+    if args.resume:
+        result['resume_from_checkpoint']=args.resume
+        resume_state=json.loads((Path(args.resume)/'trainer_state.json').read_text())
+        result['resume_step']=resume_state['global_step']
+        def reload_checkpoint(trainer,path):
+            result['resume_weight_restore']=reload_sparse_model_on_cpu(trainer,Path(path))
+            print('[INFO] Verified resumed model: '+json.dumps(result['resume_weight_restore']),flush=True)
+        SparseEncoderTrainer._load_from_checkpoint=reload_checkpoint
     class Monitor(TrainerCallback):
         def on_train_begin(self,args,state,control,**kw):
             assert args.per_device_train_batch_size==2 and args.gradient_accumulation_steps==16, 'Physical batch recipe changed'
+            if 'resume_step' in result:
+                assert state.global_step==result['resume_step'], 'Checkpoint progress was not restored'
+                assert state.max_steps==resume_state['max_steps'], 'Resumed training schedule changed'
+                print(f'[INFO] Resumed step {state.global_step}/{state.max_steps}; gradient_checkpointing={args.gradient_checkpointing}',flush=True)
             torch.cuda.reset_peak_memory_stats();result['output_dir']=args.output_dir
             self.last_report=time.monotonic()
             self.skipped=False;self.consecutive_skips=0
@@ -55,7 +72,12 @@ def main():
             result.update(step=state.global_step,max_steps=state.max_steps,completed=state.global_step==state.max_steps,final=str(Path(args.output_dir)/'final'))
     attach_checkpoint_observer(Monitor)
     argv=['--config',str(config)]
-    if args.resume:argv+=['--resume-from-checkpoint',args.resume]
+    # The output directory is already fixed by this queue. Explicit checkpoint
+    # paths inject a redundant backend output_dir into the resolved config and
+    # break its immutable fingerprint. Resume latest in that same directory;
+    # Monitor verifies the selected checkpoint's exact step and schedule.
+    if args.resume:argv+=['--resume']
+    else:argv+=['--resume-if-available']
     code=train_main(argv)
     if code:raise RuntimeError('Trainer exit '+str(code))
     assert result['completed']

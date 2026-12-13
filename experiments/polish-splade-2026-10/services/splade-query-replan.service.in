@@ -1,0 +1,25 @@
+[Unit]
+Description=SPLADE planner 12 Nov query frontier q0 and S1
+StartLimitIntervalSec=1800
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=@REPO@
+ExecStart=@REPO@/.venv/bin/python @REPO@/experiments/polish-splade-2026-10/queues/queue_5070_replan.py
+Environment=PATH=/usr/lib/wsl/lib:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=WANDB_MODE=disabled
+Environment=ORPHAN_GUARD_EXEMPT=1
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONPATH=@REPO@
+Environment=OMP_NUM_THREADS=2
+Environment=MKL_NUM_THREADS=2
+Restart=on-failure
+RestartSec=30
+KillMode=control-group
+TimeoutStopSec=90
+StandardOutput=append:@REPO@/logs/splade-query-replan.log
+StandardError=inherit
+
+[Install]
+WantedBy=default.target
